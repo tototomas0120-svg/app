@@ -1,0 +1,27 @@
+{
+  "name": "ميديا ماجيك | Media Magic",
+  "short_name": "Media Magic",
+  "description": "وكالة ميديا ماجيك للتسويق والخدمات الرقمية في الغردقة - الكوثر، شارع مترو",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "./logo1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

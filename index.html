@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#244735" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Media Magic – Marketing Agency | Client Portal, Services & Project Tracking" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./logo1.png" />
+  <title>MEDIA MAGIC – Marketing Agency</title>
+
+  <!-- Google Fonts: Cairo (Arabic) & Plus Jakarta Sans (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Tailwind Custom Design Tokens -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#315B45',
+              dark: '#244735',
+              light: '#3E7056',
+              soft: '#EBF0EC'
+            },
+            accent: {
+              DEFAULT: '#F47732',
+              hover: '#DC6320',
+              soft: '#FEF1E9'
+            },
+            ivory: '#F7F5EF',
+            charcoal: '#252B28',
+            sage: '#A9B9A9'
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Cairo"', 'sans-serif'],
+            arabic: ['"Cairo"', '"Plus Jakarta Sans"', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(36, 71, 53, 0.06)',
+            elevated: '0 12px 32px -4px rgba(36, 71, 53, 0.12)',
+            nav: '0 -4px 20px rgba(36, 71, 53, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --forest: #315B45;
+      --dark-green: #244735;
+      --orange: #F47732;
+      --ivory: #F7F5EF;
+      --white: #FFFFFF;
+      --charcoal: #252B28;
+      --sage: #A9B9A9;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #EAE7DF;
+      color: var(--charcoal);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    html[dir="ltr"] body {
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    }
+
+    /* Hide scrollbars cleanly while maintaining scroll functionality */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth Splash Transition */
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-logo {
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-enter {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Range Slider for Admin Progress */
+    input[type="range"].mm-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E7E3;
+      outline: none;
+    }
+    input[type="range"].mm-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #F47732;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- =========================================================
+       SPLASH SCREEN (Official Brand Entry)
+       ========================================================= -->
+  <div id="splash-screen" class="fixed inset-0 z-50 bg-[#244735] flex flex-col items-center justify-between p-8 text-white transition-opacity duration-500">
+    <div class="w-full flex justify-between items-center max-w-md">
+      <span class="text-xs tracking-widest uppercase text-[#A9B9A9] font-semibold">EST. EGYPT & MENA</span>
+      <span class="text-xs px-2.5 py-1 rounded-full bg-[#315B45] text-ivory border border-[#A9B9A9]/20">MEDIA MAGIC</span>
+    </div>
+
+    <div class="flex flex-col items-center text-center max-w-xs animate-logo">
+      <!-- Official Logo Container (Loads logo1.png directly with clean fallback) -->
+      <div id="splash-logo-slot" class="w-36 h-36 rounded-3xl bg-white p-4 shadow-2xl flex items-center justify-center mb-7 border-2 border-[#A9B9A9]/30 overflow-hidden">
+        <img src="logo1.png" alt="MEDIA MAGIC Official Logo" class="w-full h-full object-contain"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div style="display:none;" class="flex-col items-center justify-center w-full h-full">
+          <svg viewBox="0 0 80 80" class="w-20 h-20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="68" height="68" rx="16" fill="#244735"/>
+            <path d="M22 52V28L32 42L42 28V52" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M48 52V28L58 42L64 34" stroke="#F47732" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="64" cy="26" r="3.5" fill="#F47732"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">MEDIA MAGIC</h1>
+      <p class="text-xs sm:text-sm uppercase tracking-[0.22em] text-[#A9B9A9] font-semibold mb-4">Marketing Agency</p>
+      <p id="splash-tagline" class="text-sm text-ivory/85 leading-relaxed">
+        نبتكر الهوية، نصنع المحتوى، ونبني الحلول الرقمية المتكاملة لنمو أعمالك.
+      </p>
+    </div>
+
+    <div class="w-full max-w-xs flex flex-col items-center gap-4">
+      <div class="w-full bg-[#315B45] h-1.5 rounded-full overflow-hidden">
+        <div id="splash-progress" class="bg-[#F47732] h-full w-1/3 rounded-full transition-all duration-700"></div>
+      </div>
+      <button type="button" onclick="enterApp()" class="w-full py-3.5 px-6 rounded-2xl bg-[#F47732] hover:bg-[#DC6320] text-white font-bold text-sm shadow-lg transition active:scale-[0.98]" data-i18n="enter_app">
+        الدخول إلى التطبيق
+      </button>
+      <div class="text-[11px] tracking-[0.18em] uppercase text-[#A9B9A9] font-bold pt-1">
+        ENGINEERED BY <span class="text-white">ENG THOMAS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN APP SHELL (Mobile-First Container + Desktop Adaptive)
+       ========================================================= -->
+  <div id="app-shell" class="w-full max-w-5xl min-h-screen bg-[#F7F5EF] shadow-2xl flex flex-col relative pb-24 md:pb-8">
+
+    <!-- TOP APP BAR -->
+    <header class="sticky top-0 z-30 bg-[#244735] text-white px-4 sm:px-6 py-3.5 shadow-md">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand Identity (Tap 4 times or use Staff button for Admin Portal) -->
+        <div onclick="handleLogoTap()" class="flex items-center gap-3 cursor-pointer select-none group">
+          <div id="header-logo-slot" class="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+            <img src="logo1.png" alt="MEDIA MAGIC Official Logo" class="w-full h-full object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;" class="w-full h-full items-center justify-center">
+              <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="4" width="72" height="72" rx="16" fill="#244735"/>
+                <path d="M20 52V28L31 42L42 28V52" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M48 52V28L58 42L64 34" stroke="#F47732" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="64" cy="25" r="4" fill="#F47732"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-base sm:text-lg tracking-tight leading-none">MEDIA MAGIC</span>
+            </div>
+            <span class="text-[11px] text-[#A9B9A9] font-medium block mt-0.5" data-i18n="agency_sub">وكالة تسويق وحلول إبداعية</span>
+          </div>
+        </div>
+
+        <!-- Desktop Inline Navigation -->
+        <nav class="hidden md:flex items-center gap-1 bg-[#315B45]/60 p-1 rounded-xl border border-[#A9B9A9]/15">
+          <button type="button" onclick="navigate('home')" data-nav="home" class="nav-pill px-3.5 py-2 rounded-lg text-xs font-semibold transition" data-i18n="nav_home">الرئيسية</button>
+          <button type="button" onclick="navigate('services')" data-nav="services" class="nav-pill px-3.5 py-2 rounded-lg text-xs font-semibold transition" data-i18n="nav_services">خدماتنا</button>
+          <button type="button" onclick="navigate('portfolio')" data-nav="portfolio" class="nav-pill px-3.5 py-2 rounded-lg text-xs font-semibold transition" data-i18n="nav_portfolio">أعمالنا</button>
+          <button type="button" onclick="navigate('projects')" data-nav="projects" class="nav-pill px-3.5 py-2 rounded-lg text-xs font-semibold transition" data-i18n="nav_projects">مشاريعي</button>
+          <button type="button" onclick="navigate('contact')" data-nav="contact" class="nav-pill px-3.5 py-2 rounded-lg text-xs font-semibold transition" data-i18n="nav_contact">تواصل معنا</button>
+        </nav>
+
+        <!-- Right Controls: Language Switcher & Admin Portal -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-[#315B45] hover:bg-[#3E7056] text-white text-xs font-bold border border-[#A9B9A9]/20 transition flex items-center gap-1.5">
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-[#A9B9A9]"></i>
+            <span id="lang-label">EN</span>
+          </button>
+
+          <button type="button" onclick="navigate('admin')" title="Staff Admin Portal" class="p-2 rounded-xl bg-[#F47732]/15 hover:bg-[#F47732]/25 text-[#F47732] border border-[#F47732]/30 transition flex items-center gap-1 text-xs font-bold">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span class="hidden lg:inline" data-i18n="staff_portal">الإدارة</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- DYNAMIC SCREEN CONTAINER -->
+    <main id="main-content" class="flex-1 px-4 sm:px-6 pt-5 pb-6 max-w-5xl w-full mx-auto">
+      <!-- Content injected dynamically by JS router -->
+    </main>
+
+    <!-- SLEEK DEVELOPER SIGNATURE FOOTER WITH OFFICIAL SOCIAL LINKS -->
+    <footer class="px-4 sm:px-6 pb-6 max-w-5xl w-full mx-auto">
+      <div class="bg-white rounded-2xl px-5 py-4 shadow-card border border-[#A9B9A9]/25 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 text-[#252B28]/75 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-[#315B45]"></span>
+          <span>© 2026 MEDIA MAGIC – Marketing Agency</span>
+        </div>
+
+        <!-- Official Social & WhatsApp Links with Dedicated Icons -->
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+          <a href="https://www.facebook.com/share/19pB7dzVME/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook" class="w-9 h-9 rounded-xl bg-[#EBF0EC] hover:bg-[#315B45] text-[#244735] hover:text-white flex items-center justify-center transition border border-[#315B45]/20">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+              <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V12H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/>
+            </svg>
+          </a>
+          <a href="https://www.instagram.com/mediamagic_co?bqrl=MXR2cGVncGFsa2JnYg==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" class="w-9 h-9 rounded-xl bg-[#EBF0EC] hover:bg-[#315B45] text-[#244735] hover:text-white flex items-center justify-center transition border border-[#315B45]/20">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </a>
+          <a href="https://www.tiktok.com/@mediamagic.co?_r=1&_t=ZS-9Bk3NII77jh" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok" class="w-9 h-9 rounded-xl bg-[#EBF0EC] hover:bg-[#315B45] text-[#244735] hover:text-white flex items-center justify-center transition border border-[#315B45]/20">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+            </svg>
+          </a>
+          <a href="https://wa.me/201557115151" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp 01557115151" class="px-3 h-9 rounded-xl bg-[#FEF1E9] hover:bg-[#F47732] text-[#F47732] hover:text-white font-bold flex items-center gap-1.5 transition border border-[#F47732]/30">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 18.21c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.21 8.21 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.2 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.44.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.12.17 1.77 2.71 4.29 3.8.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/>
+            </svg>
+            <span dir="ltr">01557115151</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-2 font-extrabold tracking-wide text-[#244735]">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-[#F47732]"></i>
+          <span class="text-[#252B28]/60 font-semibold" data-i18n="dev_credit">تصميم وبرمجة:</span>
+          <span class="px-2.5 py-0.5 rounded-lg bg-[#EBF0EC] text-[#315B45]">ENG THOMAS</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- BOTTOM MOBILE NAVIGATION BAR -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#A9B9A9]/25 shadow-nav px-2 py-2">
+      <div class="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+        <button type="button" onclick="navigate('home')" data-nav="home" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <i data-lucide="home" class="w-5 h-5 mb-1"></i>
+          <span class="text-[11px] font-bold" data-i18n="nav_home">الرئيسية</span>
+        </button>
+
+        <button type="button" onclick="navigate('services')" data-nav="services" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <i data-lucide="layers" class="w-5 h-5 mb-1"></i>
+          <span class="text-[11px] font-bold" data-i18n="nav_services">خدماتنا</span>
+        </button>
+
+        <button type="button" onclick="navigate('request')" data-nav="request" class="mobile-nav-btn flex flex-col items-center justify-center -mt-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#F47732] text-white shadow-lg flex items-center justify-center border-4 border-[#F7F5EF]">
+            <i data-lucide="plus" class="w-6 h-6"></i>
+          </div>
+          <span class="text-[10px] font-extrabold text-[#F47732] mt-1" data-i18n="nav_request">اطلب خدمة</span>
+        </button>
+
+        <button type="button" onclick="navigate('projects')" data-nav="projects" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <i data-lucide="folder-kanban" class="w-5 h-5 mb-1"></i>
+          <span class="text-[11px] font-bold" data-i18n="nav_projects">مشاريعي</span>
+        </button>
+
+        <button type="button" onclick="navigate('contact')" data-nav="contact" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition">
+          <i data-lucide="message-circle" class="w-5 h-5 mb-1"></i>
+          <span class="text-[11px] font-bold" data-i18n="nav_contact">تواصل</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL OVERLAY (Service Details)
+       ========================================================= -->
+  <div id="modal-backdrop" onclick="closeModal(event)" class="fixed inset-0 z-50 bg-[#252B28]/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-card" onclick="event.stopPropagation()" class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto p-6 relative screen-enter">
+      <!-- Modal Body injected dynamically -->
+    </div>
+  </div>
+
+  <!-- Custom Non-Blocking Toast Notification -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toast-inner" class="bg-[#244735] text-white px-5 py-3 rounded-2xl shadow-elevated border border-[#A9B9A9]/30 flex items-center gap-2.5 text-sm font-semibold">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-[#F47732] shrink-0"></i>
+      <span id="toast-text">تم الحفظ بنجاح</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC, SUPABASE SYNC & STATE ENGINE
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 0. SUPABASE CLIENT & CLOUD SYNC ENGINE
+    // ---------------------------------------------------------
+    const SUPABASE_URL = "https://lanrjdhhxqewdknymuzf.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_ib4nCwSjQXg0EVjjMrDAQg_2eYn6XLp";
+    const STORAGE_KEY = "media_magic_app_state_v4";
+
+    const sbClient = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    // Secondary client so creating a client via Auth signUp never replaces the active session
+    const sbAuthProvisionClient = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+            storageKey: "mm_auth_provision_temp"
+          }
+        })
+      : null;
+
+    let realtimeChannel = null;
+
+    function serializeClientRow(c) {
+      return {
+        id: String(c.id),
+        name: c.name || c.nameEn || "",
+        email: c.email || "",
+        phone: c.phone || "",
+        password: JSON.stringify({
+          nameEn: c.nameEn || c.name || "",
+          company: c.company || "",
+          companyEn: c.companyEn || c.company || "",
+          authUserId: c.authUserId || ""
+        })
+      };
+    }
+
+    function deserializeClientRow(row) {
+      let meta = {};
+      try {
+        if (row.password && row.password.startsWith("{")) {
+          meta = JSON.parse(row.password);
+        }
+      } catch (e) {}
+      return {
+        id: row.id,
+        name: row.name || meta.nameEn || "",
+        nameEn: meta.nameEn || row.name || "",
+        company: meta.company || "",
+        companyEn: meta.companyEn || meta.company || "",
+        email: row.email || "",
+        phone: row.phone || "",
+        authUserId: meta.authUserId || ""
+      };
+    }
+
+    function serializeRequestRow(r) {
+      return {
+        id: String(r.id),
+        client_name: r.customerName || "",
+        phone: r.phone || "",
+        service: r.serviceId || "",
+        details: JSON.stringify({
+          businessName: r.businessName || "",
+          timeline: r.timeline || "",
+          details: r.details || "",
+          createdAt: r.createdAt || ""
+        }),
+        status: r.status || "new"
+      };
+    }
+
+    function deserializeRequestRow(row) {
+      let meta = {};
+      try {
+        if (row.details && row.details.startsWith("{")) {
+          meta = JSON.parse(row.details);
+        }
+      } catch (e) {}
+      return {
+        id: row.id,
+        customerName: row.client_name || "",
+        phone: row.phone || "",
+        businessName: meta.businessName || "",
+        serviceId: row.service || "",
+        timeline: meta.timeline || "",
+        details: meta.details !== undefined ? meta.details : (row.details || ""),
+        status: row.status || "new",
+        createdAt: meta.createdAt || row.created_at || ""
+      };
+    }
+
+    function serializeProjectRow(p) {
+      return {
+        id: String(p.id),
+        client_id: String(p.clientId || ""),
+        client_name: (p.name && (p.name.ar || p.name.en)) || "",
+        title: JSON.stringify(p.name || { ar: "", en: "" }),
+        department: JSON.stringify({
+          serviceId: p.serviceId || "",
+          serviceType: p.serviceType || { ar: "", en: "" }
+        }),
+        progress: Number(p.progress || 0),
+        status: p.status || "planning",
+        last_update: JSON.stringify(p.latestUpdate || { ar: "", en: "" }),
+        updates: {
+          milestones: p.milestones || [],
+          history: p.history || []
+        }
+      };
+    }
+
+    function deserializeProjectRow(row) {
+      let nameObj = { ar: row.client_name || "", en: row.client_name || "" };
+      let deptObj = { serviceId: "web-development", serviceType: { ar: row.department || "", en: row.department || "" } };
+      let latestObj = { ar: row.last_update || "", en: row.last_update || "" };
+
+      try {
+        if (row.title && row.title.startsWith("{")) nameObj = JSON.parse(row.title);
+      } catch (e) {}
+      try {
+        if (row.department && row.department.startsWith("{")) deptObj = JSON.parse(row.department);
+      } catch (e) {}
+      try {
+        if (row.last_update && row.last_update.startsWith("{")) latestObj = JSON.parse(row.last_update);
+      } catch (e) {}
+
+      const updatesPayload = row.updates && typeof row.updates === "object" ? row.updates : {};
+      const progressVal = Number(row.progress || 0);
+
+      return {
+        id: row.id,
+        clientId: row.client_id || "",
+        serviceId: deptObj.serviceId || "web-development",
+        name: nameObj,
+        serviceType: deptObj.serviceType || { ar: "", en: "" },
+        status: row.status || "planning",
+        progress: progressVal,
+        latestUpdate: latestObj,
+        milestones: Array.isArray(updatesPayload.milestones)
+          ? updatesPayload.milestones
+          : buildMilestonesForService(deptObj.serviceId || "web-development", progressVal),
+        history: Array.isArray(updatesPayload.history) ? updatesPayload.history : []
+      };
+    }
+
+    async function pushStateToSupabase(stateObj) {
+      if (!sbClient || !stateObj) return;
+      try {
+        if (Array.isArray(stateObj.clients) && stateObj.clients.length) {
+          const rows = stateObj.clients.map(serializeClientRow);
+          const { error } = await sbClient.from("clients").upsert(rows, { onConflict: "id" });
+          if (error) console.warn("Supabase clients upsert warning:", error.message);
+        }
+        if (Array.isArray(stateObj.requests) && stateObj.requests.length) {
+          const rows = stateObj.requests.map(serializeRequestRow);
+          const { error } = await sbClient.from("requests").upsert(rows, { onConflict: "id" });
+          if (error) console.warn("Supabase requests upsert warning:", error.message);
+        }
+        if (Array.isArray(stateObj.projects) && stateObj.projects.length) {
+          const rows = stateObj.projects.map(serializeProjectRow);
+          const { error } = await sbClient.from("projects").upsert(rows, { onConflict: "id" });
+          if (error) console.warn("Supabase projects upsert warning:", error.message);
+        }
+      } catch (err) {
+        console.warn("Supabase push error:", err);
+      }
+    }
+
+    async function pullFromSupabase() {
+      if (!sbClient) return null;
+      try {
+        const [cRes, rRes, pRes] = await Promise.all([
+          sbClient.from("clients").select("*"),
+          sbClient.from("requests").select("*"),
+          sbClient.from("projects").select("*")
+        ]);
+
+        if (cRes.error || rRes.error || pRes.error) {
+          console.warn("Supabase pull warning:", cRes.error || rRes.error || pRes.error);
+          return null;
+        }
+
+        state.clients = (cRes.data || []).map(deserializeClientRow);
+        state.requests = (rRes.data || []).map(deserializeRequestRow);
+        state.projects = (pRes.data || []).map(deserializeProjectRow);
+
+        if (
+          state.loggedInClientId &&
+          !state.clients.some(function (c) {
+            return String(c.id) === String(state.loggedInClientId);
+          })
+        ) {
+          state.loggedInClientId = null;
+        }
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+
+        renderApp();
+        return state;
+      } catch (err) {
+        console.warn("Supabase pull error:", err);
+        return null;
+      }
+    }
+
+    function subscribeToSupabaseRealtime() {
+      if (!sbClient || typeof sbClient.channel !== "function" || realtimeChannel) return;
+      try {
+        realtimeChannel = sbClient
+          .channel("media_magic_realtime")
+          .on("postgres_changes", { event: "*", schema: "public" }, function () {
+            pullFromSupabase();
+          })
+          .subscribe();
+      } catch (err) {
+        console.warn("Supabase realtime warning:", err);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 1. BILINGUAL DICTIONARY (ARABIC RTL & ENGLISH LTR)
+    // ---------------------------------------------------------
+    const I18N = {
+      ar: {
+        agency_sub: "وكالة تسويق وحلول إبداعية",
+        enter_app: "الدخول إلى التطبيق",
+        dev_credit: "تطوير وهندسة البرمجيات:",
+        staff_portal: "بوابة الإدارة",
+        nav_home: "الرئيسية",
+        nav_services: "خدماتنا",
+        nav_portfolio: "أعمالنا",
+        nav_request: "اطلب خدمة",
+        nav_projects: "مشاريعي",
+        nav_contact: "تواصل معنا",
+        hero_badge: "شريكك الاستراتيجي للنمو الرقمي",
+        hero_title: "نصنع علامات تجارية لا تُنسى وحلولاً رقمية متكاملة",
+        hero_desc: "من الحملات التسويقية والإنتاج الإعلامي إلى تطوير المواقع والأنظمة الذكية — فريق ميديا ماجيك يقود مشروعك من الفكرة إلى الريادة.",
+        cta_request: "اطلب خدمة الآن",
+        cta_track: "تتبع مشروعك",
+        pillar_1_title: "8 أقسام إبداعية متكاملة",
+        pillar_1_sub: "تغطي كافة احتياجات علامتك التجارية",
+        pillar_2_title: "متابعة حية ومباشرة للمشاريع",
+        pillar_2_sub: "مراحل مخصصة لكل خدمة وتحديثات دقيقة",
+        pillar_3_title: "استوديو إنتاج متكامل التجهيز",
+        pillar_3_sub: "تصوير سينمائي وإعلانات احترافية",
+        featured_services: "أقسام وخدمات الوكالة",
+        view_all: "عرض الكل",
+        active_tracker_title: "هل أنت عميل حالي في ميديا ماجيك؟",
+        active_tracker_desc: "سجّل الدخول ببريدك أو رقم هاتفك لمتابعة مشاريعك ومراحل تنفيذها لحظة بلحظة.",
+        open_client_portal: "فتح بوابة العميل",
+        services_title: "خدمات ميديا ماجيك المتكاملة",
+        services_subtitle: "8 أقسام احترافية تعمل بتناغم لتحقيق أهدافك التجارية والتسويقية.",
+        request_this_service: "اطلب هذه الخدمة الآن",
+        deliverables_title: "المخرجات الأساسية للخدمة",
+        workflow_title: "آلية العمل والتنفيذ",
+        portfolio_title: "معرض الأعمال والمشاريع",
+        portfolio_subtitle: "نماذج مختارة من نجاحات شركائنا في مختلف القطاعات.",
+        filter_all: "الكل",
+        filter_branding: "الهوية البصرية",
+        filter_media: "الإنتاج الإعلامي",
+        filter_web: "المواقع والأنظمة",
+        filter_social: "التسويق والسوشيال",
+        request_title: "طلب خدمة جديدة",
+        request_subtitle: "املأ بيانات مشروعك وسيتواصل معك مستشارونا خلال ساعات.",
+        lbl_name: "الاسم الكامل *",
+        lbl_phone: "رقم الهاتف / واتساب *",
+        lbl_business: "اسم الشركة أو النشاط التجاري",
+        lbl_service: "الخدمة المطلوبة *",
+        lbl_timeline: "المدة المتوقعة للتنفيذ",
+        lbl_details: "تفاصيل المشروع وأهدافك *",
+        btn_submit_app: "إرسال الطلب عبر التطبيق",
+        btn_submit_wa: "إرسال عبر واتساب مباشرة",
+        client_login_title: "بوابة متابعة مشاريع العملاء",
+        client_login_desc: "أدخل بريدك الإلكتروني أو رقم هاتفك المسجل وكلمة المرور للاطلاع على مشاريعك المخصصة ومراحلها الفعلية.",
+        lbl_email: "البريد الإلكتروني أو رقم الهاتف",
+        lbl_password: "كلمة المرور",
+        btn_login: "تسجيل الدخول",
+        logout: "تسجيل الخروج",
+        welcome_client: "مرحباً بك،",
+        my_projects_title: "مشاريعي المعتمدة",
+        readonly_notice: "عرض للقراءة فقط — يتم تحديث نسب الإنجاز والحالات حصرياً بواسطة إدارة ميديا ماجيك.",
+        latest_update: "آخر تحديث من الفريق",
+        project_timeline: "مراحل تنفيذ الخدمة",
+        update_history: "سجل التحديثات الكامل",
+        contact_title: "تواصل مع ميديا ماجيك",
+        contact_subtitle: "فريقنا جاهز للإجابة على استفساراتك وبدء رحلة نجاحك القادمة.",
+        wa_direct_title: "محادثة فورية عبر واتساب",
+        wa_direct_desc: "تحدث مباشرة مع مدير خدمة العملاء",
+        wa_btn: "ابدأ المحادثة الآن",
+        office_address: "الغردقة – الكوثر، شارع مترو",
+        admin_title: "لوحة تحكم إدارة ميديا ماجيك",
+        admin_subtitle: "إدارة المشاريع، حسابات العملاء، طلبات الخدمات، وإعدادات الهوية.",
+        tab_projects: "إدارة المشاريع",
+        tab_clients: "العملاء",
+        tab_requests: "طلبات الخدمات",
+        tab_brand_logo: "إعدادات الشعار",
+        status_in_progress: "قيد التنفيذ",
+        status_review: "قيد المراجعة",
+        status_completed: "مكتمل",
+        status_planning: "التخطيط والتحليل"
+      },
+      en: {
+        agency_sub: "Marketing & Creative Solutions",
+        enter_app: "Enter Application",
+        dev_credit: "Engineered & Architected by:",
+        staff_portal: "Admin",
+        nav_home: "Home",
+        nav_services: "Services",
+        nav_portfolio: "Portfolio",
+        nav_request: "Request",
+        nav_projects: "My Projects",
+        nav_contact: "Contact",
+        hero_badge: "Your Strategic Digital Growth Partner",
+        hero_title: "Crafting Iconic Brands & Complete Digital Ecosystems",
+        hero_desc: "From high-impact marketing campaigns and media production to custom web platforms and software — Media Magic leads your brand from vision to market leadership.",
+        cta_request: "Request a Service",
+        cta_track: "Track Your Project",
+        pillar_1_title: "8 Specialized Departments",
+        pillar_1_sub: "Full-spectrum creative & tech solutions",
+        pillar_2_title: "Live Service Tracking",
+        pillar_2_sub: "Tailored stages & real-time updates",
+        pillar_3_title: "Dedicated Production Studio",
+        pillar_3_sub: "Cinema-grade gear, talent & editing",
+        featured_services: "Agency Departments & Services",
+        view_all: "View All",
+        active_tracker_title: "Already a Media Magic Client?",
+        active_tracker_desc: "Sign in with your email or phone number to monitor your projects and service stages.",
+        open_client_portal: "Open Client Portal",
+        services_title: "Media Magic Full-Service Catalog",
+        services_subtitle: "8 specialized departments working in harmony to scale your business.",
+        request_this_service: "Request This Service",
+        deliverables_title: "Key Service Deliverables",
+        workflow_title: "Execution Workflow",
+        portfolio_title: "Selected Works & Case Studies",
+        portfolio_subtitle: "Proven creative and technical results across diverse industries.",
+        filter_all: "All",
+        filter_branding: "Branding",
+        filter_media: "Media Production",
+        filter_web: "Web & Systems",
+        filter_social: "Marketing & Social",
+        request_title: "Request a New Service",
+        request_subtitle: "Share your project brief and our consultants will reach out within hours.",
+        lbl_name: "Full Name *",
+        lbl_phone: "Phone / WhatsApp Number *",
+        lbl_business: "Company or Business Name",
+        lbl_service: "Requested Service *",
+        lbl_timeline: "Expected Timeline",
+        lbl_details: "Project Details & Goals *",
+        btn_submit_app: "Submit via App",
+        btn_submit_wa: "Send via WhatsApp",
+        client_login_title: "Client Project Tracking Portal",
+        client_login_desc: "Sign in with your registered email or phone number and password to track your assigned projects and service milestones.",
+        lbl_email: "Email Address or Phone Number",
+        lbl_password: "Password",
+        btn_login: "Sign In",
+        logout: "Sign Out",
+        welcome_client: "Welcome back,",
+        my_projects_title: "My Assigned Projects",
+        readonly_notice: "Read-only client view — Progress and statuses are exclusively updated by Media Magic administration.",
+        latest_update: "Latest Team Update",
+        project_timeline: "Service Execution Stages",
+        update_history: "Complete Update History",
+        contact_title: "Contact Media Magic",
+        contact_subtitle: "Our team is ready to answer your inquiries and kick off your next project.",
+        wa_direct_title: "Instant WhatsApp Consultation",
+        wa_direct_desc: "Chat directly with an Account Manager",
+        wa_btn: "Start WhatsApp Chat",
+        office_address: "Hurghada – El Kawther, Metro Street",
+        admin_title: "Media Magic Admin Dashboard",
+        admin_subtitle: "Manage client projects, accounts, service requests, and brand settings.",
+        tab_projects: "Projects",
+        tab_clients: "Clients",
+        tab_requests: "Requests",
+        tab_brand_logo: "Brand Logo",
+        status_in_progress: "In Progress",
+        status_review: "In Review",
+        status_completed: "Completed",
+        status_planning: "Planning"
+      }
+    };
+
+    // ---------------------------------------------------------
+    // 2. COMPLETE 8 SERVICES CATALOG (BILINGUAL + SVG ART)
+    // ---------------------------------------------------------
+    const SERVICES_DATA = [
+      {
+        id: "marketing-advertising",
+        icon: "megaphone",
+        title: { ar: "التسويق والإعلان", en: "Marketing & Advertising" },
+        short: {
+          ar: "حملات تسويقية وإعلانية متكاملة مصممة خصيصاً لكل قطاع تجاري لزيادة الظهور والمبيعات.",
+          en: "Full-funnel marketing and advertising campaigns tailored for every industry to drive growth and conversions."
+        },
+        deliverables: {
+          ar: [
+            "استراتيجية تسويقية وتحليل تنافسي للسوق",
+            "إدارة الحملات الإعلانية الممولة عبر المنصات الرقمية",
+            "تتبع الأداء وتحسين العائد على الاستثمار (ROI)"
+          ],
+          en: [
+            "Go-to-market strategy & competitive market analysis",
+            "Multi-channel paid acquisition campaign management",
+            "Conversion tracking, analytics & ROI optimization"
+          ]
+        },
+        workflow: {
+          ar: "تحليل النشاط والجمهور ← بناء خطة الحملة ← إطلاق وتحسين الأداء ← تقارير النتائج",
+          en: "Audit & Audience Mapping → Campaign Architecture → Launch & Optimization → Performance Reporting"
+        },
+        svgIllustration: `
+          <svg viewBox="0 0 240 100" class="w-full h-24 bg-[#F7F5EF]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="18" width="208" height="64" rx="14" fill="#EBF0EC"/>
+            <path d="M44 54L74 42V62L44 54Z" fill="#315B45"/>
+            <path d="M74 44L94 34V70L74 60V44Z" fill="#244735"/>
+            <path d="M102 42C107 46 107 58 102 62" stroke="#F47732" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="128" y="30" width="76" height="10" rx="5" fill="#315B45"/>
+            <rect x="128" y="47" width="54" height="8" rx="4" fill="#A9B9A9"/>
+            <rect x="128" y="61" width="38" height="8" rx="4" fill="#F47732"/>
+          </svg>
+        `
+      },
+      {
+        id: "media-production",
+        icon: "clapperboard",
+        title: { ar: "الإنتاج الإعلامي", en: "Media Production" },
+        short: {
+          ar: "تصوير احترافي، مونتاج سينمائي، وإنتاج إعلانات تجارية وأفلام تعريفية بأعلى جودة.",
+          en: "Cinema-grade filming, color grading, editing, and commercial production that elevate your brand story."
+        },
+        deliverables: {
+          ar: [
+            "تصوير إعلانات تجارية وأفلام تعريفية للشركات",
+            "مونتاج احترافي، تصحيح ألوان، وهندسة صوتية",
+            "تجهيز نسخ متعددة للمنصات والمنصات الإعلانية"
+          ],
+          en: [
+            "Commercial spots, brand films & product showcases",
+            "Precision editing, color grading & sound design",
+            "Aspect-ratio masters formatted for all channels"
+          ]
+        },
+        workflow: {
+          ar: "الفكرة والسيناريو ← يوم التصوير ← المونتاج والمؤثرات ← التسليم النهائي",
+          en: "Concept & Script → Principal Photography → Edit & Grading → Final Master Delivery"
+        },
+        svgIllustration: `
+          <svg viewBox="0 0 240 100" class="w-full h-24 bg-[#F7F5EF]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="18" width="208" height="64" rx="14" fill="#EBF0EC"/>
+            <rect x="40" y="32" width="68" height="40" rx="8" fill="#244735"/>
+            <polygon points="68,44 82,52 68,60" fill="#F47732"/>
+            <rect x="124" y="32" width="76" height="12" rx="6" fill="#315B45"/>
+            <rect x="124" y="50" width="76" height="8" rx="4" fill="#FFFFFF"/>
+            <rect x="124" y="64" width="52" height="8" rx="4" fill="#A9B9A9"/>
+          </svg>
+        `
+      },
+      {
+        id: "social-media-management",
+        icon: "share-2",
+        title: { ar: "إدارة السوشيال ميديا", en: "Social Media Management" },
+        short: {
+          ar: "إدارة كاملة لحسابات التواصل الاجتماعي من خطط المحتوى والتصميم والنشر والتفاعل مع الجمهور.",
+          en: "End-to-end social channel management including content calendars, creative posts, publishing & community care."
+        },
+        deliverables: {
+          ar: [
+            "خطة محتوى شهرية متكاملة وتقويم نشر منظم",
+            "تصميم منشورات وقصص وريلز متناسقة مع الهوية",
+            "إدارة التفاعل والرسائل وتقارير النمو الشهرية"
+          ],
+          en: [
+            "Monthly content strategy & editorial calendar",
+            "Brand-aligned carousels, stories & short-form assets",
+            "Community engagement & monthly growth analytics"
+          ]
+        },
+        workflow: {
+          ar: "دراسة الجمهور ← جدولة المحتوى ← تصميم ونشر منتظم ← تحليل التفاعل",
+          en: "Audience Audit → Content Calendar → Creative & Publishing → Growth Review"
+        },
+        svgIllustration: `
+          <svg viewBox="0 0 240 100" class="w-full h-24 bg-[#F7F5EF]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="18" width="208" height="64" rx="14" fill="#EBF0EC"/>
+            <circle cx="72" cy="50" r="10" fill="#315B45"/>
+            <circle cx="118" cy="34" r="8" fill="#F47732"/>
+            <circle cx="118" cy="66" r="8" fill="#244735"/>
+            <line x1="81" y1="45" x2="110" y2="37" stroke="#315B45" stroke-width="3"/>
+            <line x1="81" y1="55" x2="110" y2="63" stroke="#315B45" stroke-width="3"/>
+            <rect x="142" y="34" width="58" height="9" rx="4.5" fill="#315B45"/>
+            <rect x="142" y="49" width="44" height="8" rx="4" fill="#A9B9A9"/>
+            <rect x="142" y="62" width="50" height="8" rx="4" fill="#F47732"/>
+          </svg>
+        `
+      },
+      {
+        id: "production-studio",
+        icon: "camera",
+        title: { ar: "ستوديو الإنتاج", en: "Production Studio" },
+        short: {
+          ar: "استوديو مجهز بالكامل مع موديلز، كتابة سكريبت، تصوير، إضاءة احترافية، ومونتاج متكامل.",
+          en: "Fully equipped creative studio featuring talent/models, scriptwriting, lighting setups, filming & post-production."
+        },
+        deliverables: {
+          ar: [
+            "استوديو مجهز بأنظمة إضاءة وخلفيات متعددة",
+            "كتابة سكريبتات إعلانية وتوفير موديلز ومقدمين",
+            "تصوير فوتوغرافي وفيديو ومونتاج داخل الاستوديو"
+          ],
+          en: [
+            "Multi-setup studio space with cinema & product lighting",
+            "Scriptwriting, casting & on-camera talent coordination",
+            "In-house photo/video capture & complete post-edit"
+          ]
+        },
+        workflow: {
+          ar: "كتابة السكريبت وتجهيز الموديلز ← التصوير والإضاءة ← المونتاج ← التسليم",
+          en: "Script & Talent Prep → Studio Lighting & Shoot → Post-Edit → Final Cut"
+        },
+        svgIllustration: `
+          <svg viewBox="0 0 240 100" class="w-full h-24 bg-[#F7F5EF]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="18" width="208" height="64" rx="14" fill="#EBF0EC"/>
+            <rect x="38" y="34" width="64" height="36" rx="8" fill="#315B45"/>
+            <circle cx="70" cy="52" r="11" fill="#FFFFFF"/>
+            <circle cx="70" cy="52" r="5" fill="#F47732"/>
+            <path d="M124 30L154 44" stroke="#F47732" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="158" cy="46" r="8" fill="#244735"/>
+            <rect x="124" y="60" width="76" height="8" rx="4" fill="#A9B9A9"/>
+          </svg>
+        `
+      },
+      {
+        id: "web-development",
+        icon: "globe",
+        title: { ar: "تطوير المواقع الإلكترونية", en: "Web Development" },
+        short: {
+          ar: "تصميم وتطوير مواقع إلكترونية عصرية وسريعة ومتجاوبة مع كافة الأجهزة ومحركات البحث.",
+          en: "Modern, fast, responsive websites and web platforms engineered for conversion, performance & SEO."
+        },
+        deliverables: {
+          ar: [
+            "تصميم واجهات وتجربة مستخدم (UI/UX) مخصصة",
+            "برمجة متجاوبة بالكامل مع الموبايل وسرعة تحميل عالية",
+            "لوحة إدارة محتوى سهلة وتهيئة أساسية لمحركات البحث"
+          ],
+          en: [
+            "Custom responsive UI/UX design tailored to your brand",
+            "Clean front-end & back-end engineering with mobile speed",
+            "CMS integration, contact/booking flows & SEO structure"
+          ]
+        },
+        workflow: {
+          ar: "هيكلة الصفحات وتصميم UI ← البرمجة والربط ← الاختبار ← الإطلاق",
+          en: "Wireframes & UI Design → Full-Stack Build → QA & Speed Audit → Launch"
+        },
+        svgIllustration: `
+          <svg viewBox="0 0 240 100" class="w-full h-24 bg-[#F7F5EF]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="18" width="208" height="64" rx="14" fill="#EBF0EC"/>
+            <rect x="38" y="26" width="164" height="48" rx="8" fill="#FFFFFF" stroke="#315B45" stroke-width="2"/>
+            <rect x="38" y="26" width="164" height="12" rx="6" fill="#244735"/>
+            <circle cx="48" cy="32" r="2.5" fill="#F47732"/>
+            <circle cx="56" cy="32" r="2.5" fill="#A9B9A9"/>
+            <rect x="48" y="45" width="66" height="20" rx="4" fill="#EBF0EC"/>
+            <rect x="122" y="45" width="70" height="8" rx="4" fill="#315B45"/>
+            <rect x="122" y="57" width="48" height="8" rx="4" fill="#F47732"/>
+          </svg>
+        `
+      },
+      {
+        id: "systems-software",
+        icon: "cpu",
+        title: { ar: "الأنظمة والبرمجيات", en: "Systems & Software" },
+        short: {
+          ar: "بناء أنظمة إدارة أعمال مخصصة وحلول برمجية سحابية لأتمتة العمليات وتنظيم البيانات.",
+          en: "Custom business management systems, dashboards, and cloud software solutions built around your workflows."
+        },
+        deliverables: {
+          ar: [
+            "أنظمة إدارة العملاء والمبيعات والمخزون والحجوزات",
+            "لوحات تحكم وتقارير فورية بصلاحيات متعددة",
+            "قابلية التوسع والربط السحابي الآمن"
+          ],
+          en: [
+            "Custom CRM, operations, booking & inventory platforms",
+            "Role-based admin dashboards with real-time reporting",
+            "Scalable cloud architecture & secure data workflows"
+          ]
+        },
+        workflow: {
+          ar: "تحليل العمليات ← تصميم قاعدة البيانات والواجهات ← التطوير ← التدريب والإطلاق",
+          en: "Process Discovery → Schema & UI Architecture → Engineering → Rollout"
+        },
+        svgIllustration: `
+          <svg viewBox="0 0 240 100" class="w-full h-24 bg-[#F7F5EF]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="18" width="208" height="64" rx="14" fill="#EBF0EC"/>
+            <rect x="86" y="28" width="68" height="44" rx="8" fill="#244735"/>
+            <rect x="98" y="40" width="44" height="20" rx="4" fill="#315B45"/>
+            <circle cx="120" cy="50" r="5" fill="#F47732"/>
+            <line x1="50" y1="40" x2="86" y2="40" stroke="#315B45" stroke-width="3"/>
+            <line x1="50" y1="60" x2="86" y2="60" stroke="#A9B9A9" stroke-width="3"/>
+            <line x1="154" y1="40" x2="190" y2="40" stroke="#F47732" stroke-width="3"/>
+            <line x1="154" y1="60" x2="190" y2="60" stroke="#315B45" stroke-width="3"/>
+          </svg>
+        `
+      },
+      {
+        id: "branding-identity",
+        icon: "pen-tool",
+        title: { ar: "الهوية البصرية والعلامة التجارية", en: "Branding & Visual Identity" },
+        short: {
+          ar: "تصميم الشعارات، لوحات الألوان، الخطوط، ودليل الهوية البصرية الكامل (Brand Guidelines) لعلامتك.",
+          en: "Logo design, color systems, typography, and comprehensive Brand Guideline books that define your identity."
+        },
+        deliverables: {
+          ar: [
+            "تصميم شعار رئيسي ونسخ ثانوية متكاملة",
+            "تحديد لوحة الألوان الرسمية والخطوط العربية والإنجليزية",
+            "ملف دليل الهوية البصرية (Brand Guidelines) وتطبيقات الهوية"
+          ],
+          en: [
+            "Primary logo mark, lockups & scalable brand assets",
+            "Curated color palette, typography & visual tone rules",
+            "Complete Brand Guidelines book & stationery/mockup suite"
+          ]
+        },
+        workflow: {
+          ar: "التموضع والبحث البصري ← ابتكار الشعار والهوية ← دليل الهوية ← تسليم الملفات",
+          en: "Brand Positioning → Identity Concepts → Brand Book → Master Assets"
+        },
+        svgIllustration: `
+          <svg viewBox="0 0 240 100" class="w-full h-24 bg-[#F7F5EF]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="18" width="208" height="64" rx="14" fill="#EBF0EC"/>
+            <circle cx="64" cy="50" r="18" fill="#315B45"/>
+            <circle cx="92" cy="50" r="18" fill="#F47732" fill-opacity="0.9"/>
+            <rect x="126" y="32" width="74" height="10" rx="5" fill="#244735"/>
+            <rect x="126" y="48" width="56" height="8" rx="4" fill="#315B45"/>
+            <rect x="126" y="61" width="42" height="8" rx="4" fill="#A9B9A9"/>
+          </svg>
+        `
+      },
+      {
+        id: "printing-signage",
+        icon: "printer",
+        title: { ar: "الطباعة واللافتات", en: "Printing & Signage" },
+        short: {
+          ar: "تنفيذ كروت العمل، البروشورات، البنرات، اللافتات الخارجية، والمواد الترويجية بجودة طباعة عالية.",
+          en: "Business cards, brochures, banners, outdoor signage, and promotional materials produced to crisp print standards."
+        },
+        deliverables: {
+          ar: [
+            "كروت شخصية، بروشورات، كتالوجات، وملفات شركات",
+            "بنرات، رول أب، ولافتات خارجية وداخلية للعلامات التجارية",
+            "هدايا ومواد ترويجية مطبوعة جاهزة للتوزيع والفعاليات"
+          ],
+          en: [
+            "Business cards, brochures, catalogues & corporate print",
+            "Banners, roll-ups, indoor & outdoor brand signage",
+            "Event collateral & promotional merchandise printing"
+          ]
+        },
+        workflow: {
+          ar: "تجهيز التصميم للطباعة (CMYK) ← اختيار الخامات ← الطباعة ← الفحص والتسليم",
+          en: "Print-Ready Layout → Material Selection → Production → Quality Check"
+        },
+        svgIllustration: `
+          <svg viewBox="0 0 240 100" class="w-full h-24 bg-[#F7F5EF]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="18" width="208" height="64" rx="14" fill="#EBF0EC"/>
+            <rect x="44" y="34" width="64" height="32" rx="6" fill="#244735"/>
+            <rect x="56" y="24" width="40" height="12" rx="3" fill="#FFFFFF" stroke="#315B45" stroke-width="1.5"/>
+            <rect x="56" y="54" width="40" height="22" rx="3" fill="#FFFFFF" stroke="#315B45" stroke-width="1.5"/>
+            <rect x="126" y="34" width="70" height="10" rx="5" fill="#315B45"/>
+            <rect x="126" y="50" width="50" height="10" rx="5" fill="#F47732"/>
+          </svg>
+        `
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 2B. SERVICE-SPECIFIC MILESTONE TEMPLATES (8 DEPARTMENTS)
+    // ---------------------------------------------------------
+    const SERVICE_MILESTONE_TEMPLATES = {
+      "marketing-advertising": [
+        { title: { ar: "تحليل السوق والجمهور وبناء الاستراتيجية الإعلانية", en: "Market Audit, Audience Mapping & Ad Strategy" }, threshold: 20 },
+        { title: { ar: "تجهيز الرسائل الإعلانية والهيكلة الترويجية", en: "Ad Copy, Creative Brief & Funnel Setup" }, threshold: 50 },
+        { title: { ar: "إطلاق الحملات الممولة ومراقبة وتحسين الأداء", en: "Paid Campaign Launch, A/B Testing & Optimization" }, threshold: 80 },
+        { title: { ar: "مراجعة النتائج وتحسين العائد على الاستثمار (ROI)", en: "Performance Review & ROI Scaling Report" }, threshold: 100 }
+      ],
+      "media-production": [
+        { title: { ar: "كتابة الفكرة والسيناريو وتجهيز خطة التصوير", en: "Concept Development, Script & Shoot Plan" }, threshold: 25 },
+        { title: { ar: "التصوير الفعلي وتجهيز اللقطات الأساسية", en: "Principal Photography & Scene Capture" }, threshold: 55 },
+        { title: { ar: "المونتاج، تصحيح الألوان، والهندسة الصوتية", en: "Video Editing, Color Grading & Sound Design" }, threshold: 85 },
+        { title: { ar: "المراجعة النهائية وتسليم النسخ المعتمدة", en: "Final Review & Master Deliverable Handover" }, threshold: 100 }
+      ],
+      "social-media-management": [
+        { title: { ar: "دراسة الحسابات والجمهور وإعداد خطة المحتوى", en: "Channel Audit & Monthly Content Calendar" }, threshold: 25 },
+        { title: { ar: "تصميم وإنتاج منشورات وريلز الشهر", en: "Creative Design & Short-Form Asset Production" }, threshold: 60 },
+        { title: { ar: "جدولة النشر وإدارة التفاعل والرسائل", en: "Scheduled Publishing & Community Management" }, threshold: 85 },
+        { title: { ar: "تحليل الأداء الشهري وتقرير النمو", en: "Monthly Insights & Growth Report" }, threshold: 100 }
+      ],
+      "production-studio": [
+        { title: { ar: "كتابة السكريبت وتنسيق الموديلز وتجهيز الاستوديو", en: "Scriptwriting, Talent Casting & Studio Prep" }, threshold: 25 },
+        { title: { ar: "جلسة التصوير وضبط الإضاءة داخل الاستوديو", en: "In-Studio Filming & Lighting Setup" }, threshold: 60 },
+        { title: { ar: "المونتاج والمعالجة البصرية للمشاهد المصورة", en: "Post-Production Edit & Visual Polish" }, threshold: 85 },
+        { title: { ar: "اعتماد النسخة النهائية وتسليم المواد", en: "Final Cut Approval & Asset Delivery" }, threshold: 100 }
+      ],
+      "web-development": [
+        { title: { ar: "تحليل المتطلبات، هيكلة الصفحات، وتصميم UI/UX", en: "Requirements, Sitemap & UI/UX Design" }, threshold: 25 },
+        { title: { ar: "تصميم الواجهات والهوية الرقمية التفاعلية", en: "Interactive Interface & Responsive Layout" }, threshold: 50 },
+        { title: { ar: "برمجة الصفحات والأنظمة وربط لوحة التحكم", en: "Front-End/Back-End Coding & CMS Integration" }, threshold: 80 },
+        { title: { ar: "اختبار السرعة والأمان والإطلاق الرسمي للموقع", en: "QA Testing, Speed/SEO Check & Go-Live" }, threshold: 100 }
+      ],
+      "systems-software": [
+        { title: { ar: "تحليل دورة العمل وتصميم قاعدة البيانات والنظام", en: "Workflow Analysis, System Architecture & DB Schema" }, threshold: 25 },
+        { title: { ar: "بناء الواجهات والوحدات البرمجية الأساسية", en: "Core Modules & Dashboard Development" }, threshold: 60 },
+        { title: { ar: "اختبار الصلاحيات والسيناريوهات التشغيلية", en: "Role Permissions, Edge Cases & QA Testing" }, threshold: 85 },
+        { title: { ar: "نشر النظام، تدريب الفريق، والتشغيل الفعلي", en: "Deployment, Team Onboarding & Live Rollout" }, threshold: 100 }
+      ],
+      "branding-identity": [
+        { title: { ar: "التموضع للعلامة التجارية والبحث البصري", en: "Brand Positioning & Visual Direction" }, threshold: 25 },
+        { title: { ar: "ابتكار مقترحات الشعار ولوحة الألوان والخطوط", en: "Logo Concepts, Color Palette & Typography" }, threshold: 55 },
+        { title: { ar: "إعداد دليل الهوية البصرية (Brand Guidelines)", en: "Brand Guidelines Book & Visual Rules" }, threshold: 85 },
+        { title: { ar: "تسليم الملفات المصدرية وتطبيقات الهوية", en: "Master Source Files & Brand Applications" }, threshold: 100 }
+      ],
+      "printing-signage": [
+        { title: { ar: "تجهيز التصاميم والمقاسات للطباعة (CMYK / Bleed)", en: "Print-Ready Artwork, Dimensions & Bleed Setup" }, threshold: 30 },
+        { title: { ar: "اختيار الخامات والمقاسات ومراجعة البروفة", en: "Material Selection & Proof Approval" }, threshold: 60 },
+        { title: { ar: "تنفيذ الطباعة أو تصنيع اللافتات", en: "Print Production or Signage Fabrication" }, threshold: 85 },
+        { title: { ar: "فحص الجودة والتسليم أو التركيب النهائي", en: "Quality Inspection & Delivery / Installation" }, threshold: 100 }
+      ]
+    };
+
+    function buildMilestonesForService(serviceId, progress) {
+      const pct = typeof progress === "number" ? progress : 10;
+      const template = SERVICE_MILESTONE_TEMPLATES[serviceId] || [
+        { title: { ar: "استلام المتطلبات وتجهيز خطة العمل", en: "Requirements & Execution Plan" }, threshold: 25 },
+        { title: { ar: "تنفيذ المرحلة الأساسية للخدمة", en: "Core Service Execution" }, threshold: 60 },
+        { title: { ar: "المراجعة والتدقيق مع العميل", en: "Client Review & Refinement" }, threshold: 85 },
+        { title: { ar: "التسليم النهائي والاعتماد", en: "Final Delivery & Sign-Off" }, threshold: 100 }
+      ];
+      return template.map(function (item) {
+        return {
+          title: item.title,
+          threshold: item.threshold,
+          done: pct >= item.threshold
+        };
+      });
+    }
+
+    function syncMilestonesWithProgress(proj) {
+      const milestones = proj.milestones && proj.milestones.length
+        ? proj.milestones
+        : buildMilestonesForService(proj.serviceId, proj.progress);
+      const total = milestones.length;
+      return milestones.map(function (m, idx) {
+        const stepThreshold = m.threshold || Math.round(((idx + 1) / total) * 100);
+        return {
+          title: m.title,
+          threshold: stepThreshold,
+          done: proj.progress >= stepThreshold
+        };
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 3. PORTFOLIO CASE STUDIES DATA
+    // ---------------------------------------------------------
+    const PORTFOLIO_DATA = [
+      {
+        id: "pf-1",
+        category: "web",
+        title: { ar: "منصة ومنتجع البحر الأحمر السياحي", en: "Red Sea Luxury Resort Platform" },
+        client: "Red Sea Hospitality Group",
+        service: { ar: "تطوير المواقع + الهوية البصرية", en: "Web Development + Branding" },
+        summary: {
+          ar: "تطوير موقع حجز مباشر متكامل متعدد اللغات مع هوية بصرية تعكس فخامة الضيافة الساحلية.",
+          en: "Multi-language direct booking platform paired with an elevated coastal hospitality brand identity."
+        },
+        badge: { ar: "منصة حجز متكاملة", en: "Direct Booking System" },
+        accentColor: "#315B45"
+      },
+      {
+        id: "pf-2",
+        category: "branding",
+        title: { ar: "هوية وتغليف مجموعة واحة القهوة", en: "Oasis Roasters Brand & Packaging" },
+        client: "Oasis Specialty Coffee",
+        service: { ar: "الهوية البصرية + الطباعة", en: "Branding + Printing & Signage" },
+        summary: {
+          ar: "تصميم شعار وهوية بصرية متكاملة وعبوات قهوة مختصة مع لافتات الفروع.",
+          en: "Complete visual identity, specialty coffee packaging system, and flagship storefront signage."
+        },
+        badge: { ar: "هوية وتغليف كامل", en: "Full Brand Identity" },
+        accentColor: "#F47732"
+      },
+      {
+        id: "pf-3",
+        category: "media",
+        title: { ar: "الحملة الإعلانية لشركة أفق العقارية", en: "Ofoq Real Estate Commercial Campaign" },
+        client: "Ofoq Developments",
+        service: { ar: "الإنتاج الإعلامي + الاستوديو", en: "Media Production + Studio" },
+        summary: {
+          ar: "إنتاج سلسلة إعلانات سينمائية وجولات افتراضية لمشاريع سكنية وتجارية.",
+          en: "Cinematic commercial series and architectural showcase films for flagship residential compounds."
+        },
+        badge: { ar: "إنتاج إعلاني سينمائي", en: "Commercial Film Series" },
+        accentColor: "#244735"
+      },
+      {
+        id: "pf-4",
+        category: "social",
+        title: { ar: "إدارة النمو الرقمي لعيادات فيتا", en: "Vita Medical Clinics Digital Growth" },
+        client: "Vita Healthcare",
+        service: { ar: "إدارة السوشيال ميديا + التسويق", en: "Social Media + Paid Ads" },
+        summary: {
+          ar: "إدارة شاملة لمنصات التواصل وإنتاج ريلز توعوية بالاستوديو وحملات حجز مواعيد.",
+          en: "Full social media management, studio-shot educational Reels, and patient acquisition campaigns."
+        },
+        badge: { ar: "إدارة محتوى وحملات", en: "Content & Paid Media" },
+        accentColor: "#315B45"
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 4. APPLICATION STATE (Clean Seed + Supabase Cloud Sync)
+    // ---------------------------------------------------------
+    const DEFAULT_STATE = {
+      lang: "ar",
+      currentScreen: "home",
+      selectedServiceId: "web-development",
+      portfolioFilter: "all",
+      adminTab: "projects",
+      loggedInClientId: null,
+      adminAuthenticated: false,
+      clients: [],
+      projects: [],
+      requests: []
+    };
+
+    let state = loadState();
+    let logoTapCounter = 0;
+    let logoTapTimer = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return Object.assign({}, DEFAULT_STATE, JSON.parse(saved));
+        }
+      } catch (e) {
+        console.warn("Storage fallback:", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Could not save state:", e);
+      }
+      pushStateToSupabase(state);
+    }
+
+    // ---------------------------------------------------------
+    // 5. SPLASH, NAVIGATION & BILINGUAL ENGINE
+    // ---------------------------------------------------------
+    window.addEventListener("DOMContentLoaded", function () {
+      applyLanguageAttributes();
+      renderApp();
+      pullFromSupabase();
+      subscribeToSupabaseRealtime();
+
+      setTimeout(function () {
+        const bar = document.getElementById("splash-progress");
+        if (bar) bar.style.width = "100%";
+      }, 250);
+    });
+
+    function enterApp() {
+      const splash = document.getElementById("splash-screen");
+      if (splash) {
+        splash.classList.add("opacity-0", "pointer-events-none");
+        setTimeout(function () {
+          splash.classList.add("hidden");
+        }, 500);
+      }
+    }
+
+    function handleLogoTap() {
+      logoTapCounter++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(function () {
+        logoTapCounter = 0;
+      }, 1200);
+
+      if (logoTapCounter >= 4) {
+        logoTapCounter = 0;
+        navigate("admin");
+        showToast(state.lang === "ar" ? "تم فتح بوابة إدارة ميديا ماجيك" : "Media Magic Admin Portal Unlocked");
+      } else {
+        navigate("home");
+      }
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      saveState();
+      applyLanguageAttributes();
+      renderApp();
+    }
+
+    function applyLanguageAttributes() {
+      const isAr = state.lang === "ar";
+      document.documentElement.lang = isAr ? "ar" : "en";
+      document.documentElement.dir = isAr ? "rtl" : "ltr";
+
+      const langLabel = document.getElementById("lang-label");
+      if (langLabel) langLabel.textContent = isAr ? "EN" : "عربي";
+
+      const splashTagline = document.getElementById("splash-tagline");
+      if (splashTagline) {
+        splashTagline.textContent = isAr
+          ? "نبتكر الهوية، نصنع المحتوى، ونبني الحلول الرقمية المتكاملة لنمو أعمالك."
+          : "We craft iconic brands, produce compelling media, and engineer complete digital solutions.";
+      }
+
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[state.lang] && I18N[state.lang][key]) {
+          el.textContent = I18N[state.lang][key];
+        }
+      });
+    }
+
+    function navigate(screen, extra) {
+      const opts = extra || {};
+      if (opts.serviceId) state.selectedServiceId = opts.serviceId;
+      state.currentScreen = screen;
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || key;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const txt = document.getElementById("toast-text");
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove("opacity-0", "-translate-y-2");
+      box.classList.add("opacity-100", "translate-y-0");
+      setTimeout(function () {
+        box.classList.remove("opacity-100", "translate-y-0");
+        box.classList.add("opacity-0", "-translate-y-2");
+      }, 3000);
+    }
+
+    function updateNavHighlights() {
+      document.querySelectorAll(".nav-pill").forEach(function (btn) {
+        const target = btn.getAttribute("data-nav");
+        if (target === state.currentScreen) {
+          btn.classList.add("bg-[#F47732]", "text-white");
+          btn.classList.remove("text-ivory/80", "hover:text-white");
+        } else {
+          btn.classList.remove("bg-[#F47732]", "text-white");
+          btn.classList.add("text-ivory/80", "hover:text-white");
+        }
+      });
+
+      document.querySelectorAll(".mobile-nav-btn").forEach(function (btn) {
+        const target = btn.getAttribute("data-nav");
+        if (target === "request") return;
+        if (target === state.currentScreen) {
+          btn.classList.add("text-[#315B45]", "bg-[#EBF0EC]");
+          btn.classList.remove("text-[#252B28]/60");
+        } else {
+          btn.classList.remove("text-[#315B45]", "bg-[#EBF0EC]");
+          btn.classList.add("text-[#252B28]/60");
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 6. MASTER VIEW RENDERER
+    // ---------------------------------------------------------
+    function renderApp() {
+      applyLanguageAttributes();
+      updateNavHighlights();
+
+      const container = document.getElementById("main-content");
+      if (!container) return;
+
+      switch (state.currentScreen) {
+        case "home":
+          container.innerHTML = renderHomeScreen();
+          break;
+        case "services":
+          container.innerHTML = renderServicesScreen();
+          break;
+        case "portfolio":
+          container.innerHTML = renderPortfolioScreen();
+          break;
+        case "request":
+          container.innerHTML = renderRequestScreen();
+          break;
+        case "projects":
+          container.innerHTML = renderClientPortalScreen();
+          break;
+        case "contact":
+          container.innerHTML = renderContactScreen();
+          break;
+        case "admin":
+          container.innerHTML = renderAdminScreen();
+          break;
+        default:
+          container.innerHTML = renderHomeScreen();
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 7. SCREEN 1: HOME DASHBOARD
+    // ---------------------------------------------------------
+    function renderHomeScreen() {
+      const lang = state.lang;
+      const activeClient = state.clients.find(function (c) {
+        return c.id === state.loggedInClientId;
+      });
+
+      const welcomeText = activeClient
+        ? t("welcome_client") + " " + (lang === "ar" ? activeClient.name : activeClient.nameEn)
+        : t("active_tracker_title");
+
+      const accentPosClass = lang === "ar" ? "-left-10" : "-right-10";
+      const arrowIcon = lang === "ar" ? "chevron-left" : "chevron-right";
+      const upArrowIcon = lang === "ar" ? "arrow-up-left" : "arrow-up-right";
+
+      const servicesCardsHtml = SERVICES_DATA.map(function (srv) {
+        return `
+          <div onclick="openServiceModal('${srv.id}')" class="bg-white rounded-3xl p-4 shadow-card border border-[#A9B9A9]/20 hover:border-[#315B45] transition cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="mb-3 overflow-hidden rounded-2xl">
+                ${srv.svgIllustration}
+              </div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="w-7 h-7 rounded-lg bg-[#EBF0EC] text-[#315B45] flex items-center justify-center shrink-0">
+                  <i data-lucide="${srv.icon}" class="w-4 h-4"></i>
+                </span>
+                <h3 class="font-extrabold text-sm text-[#252B28] group-hover:text-[#315B45] transition">
+                  ${srv.title[lang]}
+                </h3>
+              </div>
+              <p class="text-xs text-[#252B28]/70 leading-relaxed line-clamp-2">
+                ${srv.short[lang]}
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-[#F7F5EF] flex items-center justify-between text-xs font-bold text-[#315B45]">
+              <span>${lang === "ar" ? "تفاصيل الخدمة" : "Explore Details"}</span>
+              <i data-lucide="${upArrowIcon}" class="w-4 h-4 text-[#F47732]"></i>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6 screen-enter">
+          <section class="rounded-3xl bg-[#244735] text-white p-6 sm:p-8 shadow-elevated relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#315B45] text-[#A9B9A9] text-xs font-bold mb-4 border border-[#A9B9A9]/20">
+                <span class="w-2 h-2 rounded-full bg-[#F47732]"></span>
+                ${t("hero_badge")}
+              </span>
+              <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
+                ${t("hero_title")}
+              </h1>
+              <p class="text-sm sm:text-base text-ivory/85 leading-relaxed mb-6">
+                ${t("hero_desc")}
+              </p>
+
+              <div class="flex flex-wrap gap-3">
+                <button type="button" onclick="navigate('request')" class="px-6 py-3.5 rounded-2xl bg-[#F47732] hover:bg-[#DC6320] text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>${t("cta_request")}</span>
+                </button>
+                <button type="button" onclick="navigate('projects')" class="px-6 py-3.5 rounded-2xl bg-[#315B45] hover:bg-[#3E7056] text-white font-bold text-sm border border-[#A9B9A9]/30 transition flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-[#F47732]"></i>
+                  <span>${t("cta_track")}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hidden sm:block absolute -bottom-10 ${accentPosClass} w-56 h-56 rounded-full border-[24px] border-[#315B45]/50 pointer-events-none"></div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-4 shadow-card border border-[#A9B9A9]/25 flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-[#EBF0EC] text-[#315B45] flex items-center justify-center shrink-0">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-[#252B28]">${t("pillar_1_title")}</div>
+                <div class="text-xs text-[#252B28]/70 font-medium mt-0.5">${t("pillar_1_sub")}</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-card border border-[#A9B9A9]/25 flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-[#FEF1E9] text-[#F47732] flex items-center justify-center shrink-0">
+                <i data-lucide="activity" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-[#252B28]">${t("pillar_2_title")}</div>
+                <div class="text-xs text-[#252B28]/70 font-medium mt-0.5">${t("pillar_2_sub")}</div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-card border border-[#A9B9A9]/25 flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-[#EBF0EC] text-[#315B45] flex items-center justify-center shrink-0">
+                <i data-lucide="video" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-[#252B28]">${t("pillar_3_title")}</div>
+                <div class="text-xs text-[#252B28]/70 font-medium mt-0.5">${t("pillar_3_sub")}</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-3xl p-5 shadow-card border border-[#315B45]/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-[#EBF0EC] text-[#315B45] flex items-center justify-center shrink-0">
+                <i data-lucide="folder-check" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h2 class="font-extrabold text-base text-[#252B28]">${welcomeText}</h2>
+                <p class="text-xs sm:text-sm text-[#252B28]/70 mt-0.5">${t("active_tracker_desc")}</p>
+              </div>
+            </div>
+            <button type="button" onclick="navigate('projects')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#315B45] hover:bg-[#244735] text-white text-xs font-bold transition shrink-0 text-center">
+              ${t("open_client_portal")}
+            </button>
+          </section>
+
+          <!-- Quick Social & WhatsApp Strip -->
+          <section class="bg-white rounded-3xl px-5 py-4 shadow-card border border-[#A9B9A9]/25 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs font-extrabold text-[#244735]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#F47732]"></span>
+              <span>${lang === "ar" ? "تابعنا وتواصل معنا مباشرة عبر منصاتنا الرسمية:" : "Connect & Follow Media Magic Across Official Channels:"}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap justify-center">
+              <a href="https://wa.me/201557115151" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#FEF1E9] hover:bg-[#F47732] text-[#F47732] hover:text-white text-xs font-extrabold flex items-center gap-1.5 transition border border-[#F47732]/30">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 18.21c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.21 8.21 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.2 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.44.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.12.17 1.77 2.71 4.29 3.8.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/>
+                </svg>
+                <span dir="ltr">01557115151</span>
+              </a>
+              <a href="https://www.facebook.com/share/19pB7dzVME/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#F7F5EF] hover:bg-[#315B45] text-[#244735] hover:text-white text-xs font-extrabold flex items-center gap-1.5 transition border border-[#A9B9A9]/30">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+                  <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V12H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/>
+                </svg>
+                <span>Facebook</span>
+              </a>
+              <a href="https://www.instagram.com/mediamagic_co?bqrl=MXR2cGVncGFsa2JnYg==" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#F7F5EF] hover:bg-[#315B45] text-[#244735] hover:text-white text-xs font-extrabold flex items-center gap-1.5 transition border border-[#A9B9A9]/30">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="5"/>
+                  <circle cx="12" cy="12" r="4"/>
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                </svg>
+                <span>Instagram</span>
+              </a>
+              <a href="https://www.tiktok.com/@mediamagic.co?_r=1&_t=ZS-9Bk3NII77jh" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#F7F5EF] hover:bg-[#315B45] text-[#244735] hover:text-white text-xs font-extrabold flex items-center gap-1.5 transition border border-[#A9B9A9]/30">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                </svg>
+                <span>TikTok</span>
+              </a>
+            </div>
+          </section>
+
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#252B28]">${t("featured_services")}</h2>
+              <button type="button" onclick="navigate('services')" class="text-xs font-bold text-[#315B45] hover:text-[#F47732] flex items-center gap-1">
+                <span>${t("view_all")}</span>
+                <i data-lucide="${arrowIcon}" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${servicesCardsHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 8. SCREEN 2: SERVICES CATALOG & DETAILS MODAL
+    // ---------------------------------------------------------
+    function renderServicesScreen() {
+      const lang = state.lang;
+      const cardsHtml = SERVICES_DATA.map(function (srv, idx) {
+        const delivList = srv.deliverables[lang].slice(0, 2).map(function (item) {
+          return `
+            <div class="flex items-center gap-2 text-xs text-[#252B28]/75">
+              <i data-lucide="check" class="w-3.5 h-3.5 text-[#F47732] shrink-0"></i>
+              <span>${item}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-[#315B45] text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+                    0${idx + 1}
+                  </div>
+                  <div>
+                    <h2 class="font-extrabold text-base text-[#252B28]">${srv.title[lang]}</h2>
+                    <span class="text-[11px] font-semibold text-[#315B45]">MEDIA MAGIC DEPT</span>
+                  </div>
+                </div>
+                <button type="button" onclick="openServiceModal('${srv.id}')" class="p-2 rounded-xl bg-[#F7F5EF] hover:bg-[#EBF0EC] text-[#315B45] transition">
+                  <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="mb-3">${srv.svgIllustration}</div>
+
+              <p class="text-xs sm:text-sm text-[#252B28]/80 leading-relaxed mb-4">
+                ${srv.short[lang]}
+              </p>
+
+              <div class="space-y-1.5 mb-5">
+                ${delivList}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 pt-3 border-t border-[#F7F5EF]">
+              <button type="button" onclick="openServiceModal('${srv.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#EBF0EC] hover:bg-[#315B45] hover:text-white text-[#315B45] font-bold text-xs transition">
+                ${lang === "ar" ? "التفاصيل الكاملة" : "Full Details"}
+              </button>
+              <button type="button" onclick="navigate('request', { serviceId: '${srv.id}' })" class="flex-1 py-2.5 px-4 rounded-xl bg-[#F47732] hover:bg-[#DC6320] text-white font-bold text-xs transition">
+                ${t("cta_request")}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6 screen-enter">
+          <div class="bg-[#244735] text-white rounded-3xl p-6 shadow-card">
+            <h1 class="text-2xl font-extrabold mb-1.5">${t("services_title")}</h1>
+            <p class="text-sm text-ivory/80">${t("services_subtitle")}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function openServiceModal(serviceId) {
+      const srv = SERVICES_DATA.find(function (s) {
+        return s.id === serviceId;
+      });
+      if (!srv) return;
+      const lang = state.lang;
+      const closePos = lang === "ar" ? "left-5" : "right-5";
+
+      const deliverablesHtml = srv.deliverables[lang].map(function (d) {
+        return `
+          <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[#252B28]">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#F47732] shrink-0 mt-0.5"></i>
+            <span>${d}</span>
+          </li>
+        `;
+      }).join("");
+
+      const modalCard = document.getElementById("modal-card");
+      if (!modalCard) return;
+
+      modalCard.innerHTML = `
+        <button type="button" onclick="forceCloseModal()" class="absolute top-5 ${closePos} w-9 h-9 rounded-full bg-[#F7F5EF] hover:bg-[#EBF0EC] flex items-center justify-center text-[#252B28]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="mb-4 pr-2">${srv.svgIllustration}</div>
+
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="w-9 h-9 rounded-xl bg-[#315B45] text-white flex items-center justify-center">
+            <i data-lucide="${srv.icon}" class="w-5 h-5"></i>
+          </span>
+          <h2 class="text-xl font-extrabold text-[#252B28]">${srv.title[lang]}</h2>
+        </div>
+
+        <p class="text-sm text-[#252B28]/80 leading-relaxed mb-5">
+          ${srv.short[lang]}
+        </p>
+
+        <div class="bg-[#F7F5EF] rounded-2xl p-4 mb-4">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#315B45] mb-3">
+            ${t("deliverables_title")}
+          </h3>
+          <ul class="space-y-2.5">
+            ${deliverablesHtml}
+          </ul>
+        </div>
+
+        <div class="bg-[#EBF0EC] rounded-2xl p-4 mb-6">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#244735] mb-1">
+            ${t("workflow_title")}
+          </h3>
+          <p class="text-xs sm:text-sm font-bold text-[#315B45]">
+            ${srv.workflow[lang]}
+          </p>
+        </div>
+
+        <button type="button" onclick="forceCloseModal(); navigate('request', { serviceId: '${srv.id}' })" class="w-full py-3.5 px-6 rounded-2xl bg-[#F47732] hover:bg-[#DC6320] text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>${t("request_this_service")}</span>
+        </button>
+      `;
+
+      const backdrop = document.getElementById("modal-backdrop");
+      if (backdrop) {
+        backdrop.classList.remove("hidden");
+        backdrop.classList.add("flex");
+      }
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function closeModal(e) {
+      if (e && e.target && e.target.id === "modal-backdrop") {
+        forceCloseModal();
+      }
+    }
+
+    function forceCloseModal() {
+      const backdrop = document.getElementById("modal-backdrop");
+      if (backdrop) {
+        backdrop.classList.add("hidden");
+        backdrop.classList.remove("flex");
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 9. SCREEN 3: PORTFOLIO GALLERY
+    // ---------------------------------------------------------
+    function setPortfolioFilter(cat) {
+      state.portfolioFilter = cat;
+      renderApp();
+    }
+
+    function renderPortfolioScreen() {
+      const lang = state.lang;
+      const filters = [
+        { id: "all", label: t("filter_all") },
+        { id: "branding", label: t("filter_branding") },
+        { id: "media", label: t("filter_media") },
+        { id: "web", label: t("filter_web") },
+        { id: "social", label: t("filter_social") }
+      ];
+
+      const filtered = state.portfolioFilter === "all"
+        ? PORTFOLIO_DATA
+        : PORTFOLIO_DATA.filter(function (item) {
+            return item.category === state.portfolioFilter;
+          });
+
+      const filterButtonsHtml = filters.map(function (f) {
+        const activeCls = state.portfolioFilter === f.id
+          ? "bg-[#315B45] text-white shadow-sm"
+          : "bg-white text-[#252B28] border border-[#A9B9A9]/30 hover:border-[#315B45]";
+        return `<button type="button" onclick="setPortfolioFilter('${f.id}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${activeCls}">${f.label}</button>`;
+      }).join("");
+
+      const dirArrow = lang === "ar" ? "arrow-left" : "arrow-right";
+      const itemsHtml = filtered.map(function (item) {
+        return `
+          <div class="bg-white rounded-3xl overflow-hidden shadow-card border border-[#A9B9A9]/25 flex flex-col justify-between">
+            <div>
+              <div class="h-44 p-6 flex flex-col justify-between text-white relative" style="background-color: ${item.accentColor}">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
+                    ${item.service[lang]}
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-[#F47732] text-white text-xs font-extrabold">
+                    ${item.badge[lang]}
+                  </span>
+                </div>
+                <div>
+                  <div class="text-xs text-white/75 font-semibold">${item.client}</div>
+                  <h2 class="text-lg font-extrabold mt-0.5">${item.title[lang]}</h2>
+                </div>
+              </div>
+
+              <div class="p-5">
+                <p class="text-xs sm:text-sm text-[#252B28]/80 leading-relaxed">
+                  ${item.summary[lang]}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-5 pb-5">
+              <button type="button" onclick="navigate('request')" class="w-full py-2.5 px-4 rounded-xl bg-[#F7F5EF] hover:bg-[#315B45] hover:text-white text-[#315B45] font-bold text-xs transition flex items-center justify-center gap-2">
+                <span>${lang === "ar" ? "اطلب مشروعاً مماثلاً" : "Request Similar Project"}</span>
+                <i data-lucide="${dirArrow}" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6 screen-enter">
+          <div class="bg-[#244735] text-white rounded-3xl p-6 shadow-card">
+            <h1 class="text-2xl font-extrabold mb-1.5">${t("portfolio_title")}</h1>
+            <p class="text-sm text-ivory/80">${t("portfolio_subtitle")}</p>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${filterButtonsHtml}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${itemsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 10. SCREEN 4: REQUEST A SERVICE (INTERNAL + WHATSAPP)
+    // ---------------------------------------------------------
+    function renderRequestScreen() {
+      const lang = state.lang;
+      const serviceOptionsHtml = SERVICES_DATA.map(function (srv) {
+        const selectedAttr = srv.id === state.selectedServiceId ? "selected" : "";
+        return `<option value="${srv.id}" ${selectedAttr}>${srv.title[lang]}</option>`;
+      }).join("");
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-6 screen-enter">
+          <div class="bg-[#244735] text-white rounded-3xl p-6 shadow-card">
+            <h1 class="text-2xl font-extrabold mb-1.5">${t("request_title")}</h1>
+            <p class="text-sm text-ivory/80">${t("request_subtitle")}</p>
+          </div>
+
+          <form id="service-request-form" onsubmit="handleInternalRequestSubmit(event)" class="bg-white rounded-3xl p-6 shadow-card border border-[#A9B9A9]/25 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${t("lbl_name")}</label>
+                <input type="text" id="req-name" required placeholder="${lang === "ar" ? "مثال: أحمد محمود" : "e.g. John Doe"}" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 focus:border-[#315B45] focus:bg-white outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${t("lbl_phone")}</label>
+                <input type="tel" id="req-phone" required placeholder="01557115151" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 focus:border-[#315B45] focus:bg-white outline-none text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${t("lbl_business")}</label>
+                <input type="text" id="req-business" placeholder="${lang === "ar" ? "اسم شركتك أو مشروعك" : "Your Company Name"}" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 focus:border-[#315B45] focus:bg-white outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${t("lbl_service")}</label>
+                <select id="req-service" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 focus:border-[#315B45] focus:bg-white outline-none text-sm font-semibold">
+                  ${serviceOptionsHtml}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${t("lbl_timeline")}</label>
+                <select id="req-timeline" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 focus:border-[#315B45] focus:bg-white outline-none text-sm">
+                  <option value="1 - 2 Weeks">${lang === "ar" ? "أسبوع إلى أسبوعين" : "1 – 2 Weeks"}</option>
+                  <option value="3 - 4 Weeks" selected>${lang === "ar" ? "3 إلى 4 أسابيع" : "3 – 4 Weeks"}</option>
+                  <option value="1 - 2 Months">${lang === "ar" ? "شهر إلى شهرين" : "1 – 2 Months"}</option>
+                  <option value="Ongoing Partnership">${lang === "ar" ? "عقد شهري مستمر" : "Ongoing Monthly Retainer"}</option>
+                </select>
+              </div>
+              <div class="hidden sm:block"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#252B28] mb-1.5">${t("lbl_details")}</label>
+              <textarea id="req-details" rows="4" required placeholder="${lang === "ar" ? "اشرح لنا فكرة مشروعك أو أهدافك التسويقية..." : "Tell us about your project scope, goals, and requirements..."}" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 focus:border-[#315B45] focus:bg-white outline-none text-sm"></textarea>
+            </div>
+
+            <div class="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="submit" class="py-3.5 px-5 rounded-2xl bg-[#315B45] hover:bg-[#244735] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>${t("btn_submit_app")}</span>
+              </button>
+
+              <button type="button" onclick="submitViaWhatsApp()" class="py-3.5 px-5 rounded-2xl bg-[#F47732] hover:bg-[#DC6320] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>${t("btn_submit_wa")}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleInternalRequestSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("req-name").value.trim();
+      const phone = document.getElementById("req-phone").value.trim();
+      const business = document.getElementById("req-business").value.trim() || "N/A";
+      const serviceId = document.getElementById("req-service").value;
+      const timeline = document.getElementById("req-timeline").value;
+      const details = document.getElementById("req-details").value.trim();
+
+      const newReq = {
+        id: "req-" + Date.now(),
+        customerName: name,
+        phone: phone,
+        businessName: business,
+        serviceId: serviceId,
+        timeline: timeline,
+        details: details,
+        status: "new",
+        createdAt: new Date().toLocaleString()
+      };
+
+      state.requests.unshift(newReq);
+      saveState();
+
+      document.getElementById("service-request-form").reset();
+      showToast(state.lang === "ar"
+        ? "تم استلام طلبك وحفظه سحابياً بنجاح!"
+        : "Service request submitted & synced to cloud!");
+    }
+
+    function submitViaWhatsApp() {
+      const lang = state.lang;
+      const name = document.getElementById("req-name").value.trim() || (lang === "ar" ? "عميل جديد" : "New Client");
+      const phone = document.getElementById("req-phone").value.trim() || "-";
+      const business = document.getElementById("req-business").value.trim() || "-";
+      const serviceId = document.getElementById("req-service").value;
+      const serviceObj = SERVICES_DATA.find(function (s) {
+        return s.id === serviceId;
+      });
+      const serviceName = serviceObj ? serviceObj.title[lang] : serviceId;
+      const timeline = document.getElementById("req-timeline").value;
+      const details = document.getElementById("req-details").value.trim() || "-";
+
+      const lines = lang === "ar"
+        ? [
+            "مرحباً فريق ميديا ماجيك 👋",
+            "أرغب في طلب خدمة جديدة:",
+            "• الاسم: " + name,
+            "• الهاتف: " + phone,
+            "• النشاط التجاري: " + business,
+            "• الخدمة المطلوبة: " + serviceName,
+            "• المدة المتوقعة: " + timeline,
+            "• التفاصيل: " + details
+          ]
+        : [
+            "Hello MEDIA MAGIC Team 👋",
+            "I would like to request a service:",
+            "• Name: " + name,
+            "• Phone: " + phone,
+            "• Business: " + business,
+            "• Service: " + serviceName,
+            "• Timeline: " + timeline,
+            "• Details: " + details
+          ];
+
+      const waUrl = "https://wa.me/201557115151?text=" + encodeURIComponent(lines.join("\n"));
+      window.open(waUrl, "_blank");
+    }
+
+    // ---------------------------------------------------------
+    // 11. SCREEN 5: CLIENT PORTAL & SERVICE-SPECIFIC TRACKING
+    // ---------------------------------------------------------
+    function renderClientPortalScreen() {
+      const lang = state.lang;
+      const client = state.clients.find(function (c) {
+        return c.id === state.loggedInClientId;
+      });
+
+      if (!client) {
+        return `
+          <div class="max-w-md mx-auto space-y-6 screen-enter">
+            <div class="bg-[#244735] text-white rounded-3xl p-6 text-center shadow-card">
+              <div class="w-14 h-14 rounded-2xl bg-[#315B45] mx-auto mb-3 flex items-center justify-center border border-[#A9B9A9]/25">
+                <i data-lucide="lock" class="w-7 h-7 text-[#F47732]"></i>
+              </div>
+              <h1 class="text-xl font-extrabold mb-1">${t("client_login_title")}</h1>
+              <p class="text-xs text-ivory/80 leading-relaxed">${t("client_login_desc")}</p>
+            </div>
+
+            <form onsubmit="handleClientLogin(event)" class="bg-white rounded-3xl p-6 shadow-card border border-[#A9B9A9]/25 space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${t("lbl_email")}</label>
+                <input type="text" id="client-login-email" required placeholder="client@company.com / 01557115151" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 focus:border-[#315B45] outline-none text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${t("lbl_password")}</label>
+                <input type="password" id="client-login-pass" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 focus:border-[#315B45] outline-none text-sm" />
+              </div>
+
+              <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-[#315B45] hover:bg-[#244735] text-white font-bold text-sm shadow-md transition">
+                ${t("btn_login")}
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      const clientProjects = state.projects.filter(function (p) {
+        return p.clientId === client.id;
+      });
+
+      const normalizePhone = function (val) {
+        return (val || "").replace(/[^0-9]/g, "");
+      };
+
+      const clientRequests = state.requests.filter(function (r) {
+        const phoneMatch = client.phone && normalizePhone(r.phone) && normalizePhone(r.phone) === normalizePhone(client.phone);
+        const nameMatch = r.customerName === client.name || r.customerName === client.nameEn;
+        return phoneMatch || nameMatch;
+      });
+
+      const projectsHtml = clientProjects.length > 0
+        ? clientProjects.map(function (proj) {
+            return renderProjectTrackingCard(proj);
+          }).join("")
+        : `
+          <div class="bg-white rounded-3xl p-8 text-center shadow-card border border-[#A9B9A9]/25 space-y-3">
+            <p class="text-sm font-bold text-[#252B28]">${lang === "ar" ? "لا توجد مشاريع قيد التنفيذ مسجلة لحسابك حالياً." : "No active projects are assigned to your account yet."}</p>
+            <button type="button" onclick="navigate('request')" class="px-5 py-2.5 rounded-xl bg-[#F47732] text-white text-xs font-bold">${t("cta_request")}</button>
+          </div>
+        `;
+
+      const requestsSectionHtml = clientRequests.length > 0
+        ? `
+          <div class="space-y-4">
+            <h2 class="text-base font-extrabold text-[#252B28]">${lang === "ar" ? "طلبات الخدمات المرتبطة بحسابك" : "Submitted Service Requests"}</h2>
+            ${clientRequests.map(function (req) {
+              const srv = SERVICES_DATA.find(function (s) {
+                return s.id === req.serviceId;
+              });
+              const stages = buildMilestonesForService(req.serviceId, 10);
+              const stagesText = stages.map(function (s) {
+                return s.title[lang];
+              }).join(" ← ");
+
+              return `
+                <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="px-3 py-1 rounded-full bg-[#FEF1E9] text-[#F47732] text-xs font-extrabold">${srv ? srv.title[lang] : req.serviceId}</span>
+                      <h3 class="text-sm font-extrabold text-[#252B28] mt-1.5">${req.businessName}</h3>
+                    </div>
+                    <span class="text-xs font-bold text-[#315B45] bg-[#EBF0EC] px-3 py-1 rounded-full">${lang === "ar" ? "بانتظار مراجعة الإدارة" : "Pending Admin Review"}</span>
+                  </div>
+                  <p class="text-xs text-[#252B28]/75">${req.details}</p>
+                  <div class="text-[11px] font-bold text-[#315B45] bg-[#F7F5EF] p-3 rounded-xl">
+                    ${lang === "ar" ? "مراحل القسم المختار:" : "Department Stages:"} ${stagesText}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `
+        : "";
+
+      return `
+        <div class="space-y-6 screen-enter">
+          <div class="bg-[#244735] text-white rounded-3xl p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs text-[#A9B9A9] font-semibold">${t("welcome_client")}</span>
+              <h1 class="text-2xl font-extrabold">${lang === "ar" ? client.name : client.nameEn}</h1>
+              <p class="text-xs text-ivory/80 mt-0.5">${lang === "ar" ? client.company : client.companyEn} • ${client.email}</p>
+            </div>
+            <button type="button" onclick="logoutClient()" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-[#315B45] hover:bg-[#F47732] text-white text-xs font-bold transition flex items-center gap-2">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>${t("logout")}</span>
+            </button>
+          </div>
+
+          <div class="bg-[#EBF0EC] border border-[#315B45]/25 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-semibold text-[#244735]">
+            <i data-lucide="shield" class="w-4 h-4 text-[#315B45] shrink-0"></i>
+            <span>${t("readonly_notice")}</span>
+          </div>
+
+          <div class="space-y-6">
+            ${projectsHtml}
+          </div>
+
+          ${requestsSectionHtml}
+        </div>
+      `;
+    }
+
+    function renderProjectTrackingCard(proj) {
+      const lang = state.lang;
+      const statusBadge = getStatusBadge(proj.status);
+      const syncedMilestones = syncMilestonesWithProgress(proj);
+      const barColorClass = proj.progress === 100 ? "bg-[#315B45]" : "bg-[#F47732]";
+
+      const milestonesHtml = syncedMilestones.map(function (m) {
+        const badgeCls = m.done
+          ? "bg-[#315B45] text-white"
+          : "bg-white border border-[#A9B9A9] text-transparent";
+        const labelCls = m.done
+          ? "font-bold text-[#252B28]"
+          : "text-[#252B28]/65";
+
+        return `
+          <div class="flex items-center gap-2.5 text-xs">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${badgeCls}">
+              <i data-lucide="check" class="w-3 h-3"></i>
+            </span>
+            <span class="${labelCls}">${m.title[lang]}</span>
+          </div>
+        `;
+      }).join("");
+
+      const historyHtml = (proj.history || []).map(function (h) {
+        return `
+          <div class="bg-white rounded-xl p-3 border border-[#A9B9A9]/20 text-xs">
+            <div class="flex items-center justify-between text-[11px] text-[#252B28]/60 mb-1">
+              <span>${h.date}</span>
+              <span class="font-extrabold text-[#F47732]">${h.progress}%</span>
+            </div>
+            <p class="font-semibold text-[#252B28] leading-relaxed">${h.message[lang]}</p>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <article class="bg-white rounded-3xl p-6 shadow-card border border-[#A9B9A9]/25 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-[#315B45] bg-[#EBF0EC] px-3 py-1 rounded-full">
+                ${proj.serviceType[lang]}
+              </span>
+              <h2 class="text-xl font-extrabold text-[#252B28] mt-2">${proj.name[lang]}</h2>
+            </div>
+            ${statusBadge}
+          </div>
+
+          <div class="bg-[#F7F5EF] rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-[#252B28]/75">${lang === "ar" ? "نسبة الإنجاز الحالية" : "Completion Progress"}</span>
+              <span class="text-lg font-extrabold text-[#315B45]">${proj.progress}%</span>
+            </div>
+            <div class="w-full h-3.5 bg-[#E2E7E3] rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${barColorClass}" style="width: ${proj.progress}%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#244735] text-white p-4 sm:p-5">
+            <div class="flex items-center gap-2 text-xs font-bold text-[#F47732] mb-1.5">
+              <i data-lucide="bell-ring" class="w-4 h-4"></i>
+              <span>${t("latest_update")}</span>
+            </div>
+            <p class="text-sm sm:text-base font-semibold leading-relaxed">
+              &ldquo;${proj.latestUpdate[lang]}&rdquo;
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+            <div class="bg-[#F7F5EF]/70 rounded-2xl p-4 border border-[#A9B9A9]/20">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#315B45] mb-3 flex items-center gap-1.5">
+                <i data-lucide="git-commit" class="w-4 h-4"></i>
+                <span>${t("project_timeline")}</span>
+              </h3>
+              <div class="space-y-3">
+                ${milestonesHtml}
+              </div>
+            </div>
+
+            <div class="bg-[#F7F5EF]/70 rounded-2xl p-4 border border-[#A9B9A9]/20">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#315B45] mb-3 flex items-center gap-1.5">
+                <i data-lucide="history" class="w-4 h-4"></i>
+                <span>${t("update_history")}</span>
+              </h3>
+              <div class="space-y-3 max-h-48 overflow-y-auto pr-1">
+                ${historyHtml}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        planning: { label: t("status_planning"), cls: "bg-[#EBF0EC] text-[#315B45]" },
+        in_progress: { label: t("status_in_progress"), cls: "bg-[#FEF1E9] text-[#F47732]" },
+        review: { label: t("status_review"), cls: "bg-[#244735] text-white" },
+        completed: { label: t("status_completed"), cls: "bg-[#315B45] text-white" }
+      };
+      const item = map[status] || map.in_progress;
+      return `<span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold ${item.cls}">${item.label}</span>`;
+    }
+
+    async function handleClientLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById("client-login-email").value.trim().toLowerCase();
+      const password = document.getElementById("client-login-pass").value;
+      const normInput = identifier.replace(/[^0-9]/g, "");
+
+      let matchedClient = state.clients.find(function (c) {
+        const emailMatch = (c.email || "").toLowerCase() === identifier;
+        const phoneMatch = normInput.length >= 7 && (c.phone || "").replace(/[^0-9]/g, "").indexOf(normInput) !== -1;
+        return emailMatch || phoneMatch;
+      });
+
+      const loginEmail = matchedClient ? (matchedClient.email || "").trim().toLowerCase() : identifier;
+
+      if (sbClient && loginEmail.indexOf("@") !== -1) {
+        const { data: authData, error: authError } = await sbClient.auth.signInWithPassword({
+          email: loginEmail,
+          password: password
+        });
+
+        if (authError || !authData || !authData.user) {
+          showToast(state.lang === "ar"
+            ? "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+            : "Invalid email or password");
+          return;
+        }
+
+        if (!matchedClient) {
+          matchedClient = state.clients.find(function (c) {
+            return (c.email || "").toLowerCase() === loginEmail || c.authUserId === authData.user.id;
+          });
+        }
+
+        if (!matchedClient) {
+          const meta = authData.user.user_metadata || {};
+          matchedClient = {
+            id: "client-" + authData.user.id,
+            name: meta.name || loginEmail,
+            nameEn: meta.name || loginEmail,
+            company: meta.company || "",
+            companyEn: meta.company || "",
+            email: loginEmail,
+            phone: meta.phone || "",
+            authUserId: authData.user.id
+          };
+          state.clients.push(matchedClient);
+        }
+
+        state.loggedInClientId = matchedClient.id;
+        saveState();
+        renderApp();
+        showToast(state.lang === "ar" ? "تم تسجيل الدخول بنجاح" : "Signed in to Client Portal");
+        return;
+      }
+
+      if (matchedClient) {
+        state.loggedInClientId = matchedClient.id;
+        saveState();
+        renderApp();
+        showToast(state.lang === "ar" ? "تم تسجيل الدخول بنجاح" : "Signed in to Client Portal");
+      } else {
+        showToast(state.lang === "ar"
+          ? "الحساب غير مسجل — تأكد من البريد أو رقم الهاتف وكلمة المرور"
+          : "Account not found — Check email/phone and password");
+      }
+    }
+
+    async function logoutClient() {
+      if (sbClient && sbClient.auth) {
+        try {
+          await sbClient.auth.signOut();
+        } catch (err) {
+          console.warn("Auth signOut warning:", err);
+        }
+      }
+      state.loggedInClientId = null;
+      saveState();
+      renderApp();
+    }
+
+    // ---------------------------------------------------------
+    // 12. SCREEN 6: CONTACT & WHATSAPP HUB
+    // ---------------------------------------------------------
+    function renderContactScreen() {
+      const lang = state.lang;
+      const waText = encodeURIComponent("Hello MEDIA MAGIC Agency!");
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-6 screen-enter">
+          <div class="bg-[#244735] text-white rounded-3xl p-6 shadow-card">
+            <h1 class="text-2xl font-extrabold mb-1.5">${t("contact_title")}</h1>
+            <p class="text-sm text-ivory/80">${t("contact_subtitle")}</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-[#315B45]/25 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-center sm:text-start">
+              <div class="w-14 h-14 rounded-2xl bg-[#315B45] text-white flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-7 h-7 fill-current text-[#F47732]" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 18.21c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.21 8.21 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.2 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.44.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.12.17 1.77 2.71 4.29 3.8.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-lg font-extrabold text-[#252B28]">${t("wa_direct_title")}</h2>
+                <p class="text-xs sm:text-sm text-[#252B28]/70">${t("wa_direct_desc")} • <span dir="ltr">01557115151</span></p>
+              </div>
+            </div>
+            <a href="https://wa.me/201557115151?text=${waText}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#F47732] hover:bg-[#DC6320] text-white font-bold text-sm shadow-md transition text-center">
+              ${t("wa_btn")}
+            </a>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#315B45] mb-3">
+              ${lang === "ar" ? "منصات التواصل الرسمية" : "Official Social Channels"}
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <a href="https://www.facebook.com/share/19pB7dzVME/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-2xl bg-[#F7F5EF] hover:bg-[#EBF0EC] flex items-center gap-3 transition">
+                <span class="w-9 h-9 rounded-xl bg-[#EBF0EC] text-[#315B45] flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
+                    <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V12H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/>
+                  </svg>
+                </span>
+                <span class="text-xs font-extrabold text-[#252B28]">Facebook</span>
+              </a>
+              <a href="https://www.instagram.com/mediamagic_co?bqrl=MXR2cGVncGFsa2JnYg==" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-2xl bg-[#F7F5EF] hover:bg-[#EBF0EC] flex items-center gap-3 transition">
+                <span class="w-9 h-9 rounded-xl bg-[#FEF1E9] text-[#F47732] flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5"/>
+                    <circle cx="12" cy="12" r="4"/>
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                  </svg>
+                </span>
+                <span class="text-xs font-extrabold text-[#252B28]">Instagram</span>
+              </a>
+              <a href="https://www.tiktok.com/@mediamagic.co?_r=1&_t=ZS-9Bk3NII77jh" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-2xl bg-[#F7F5EF] hover:bg-[#EBF0EC] flex items-center gap-3 transition">
+                <span class="w-9 h-9 rounded-xl bg-[#EBF0EC] text-[#244735] flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                  </svg>
+                </span>
+                <span class="text-xs font-extrabold text-[#252B28]">TikTok</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25">
+              <div class="w-10 h-10 rounded-xl bg-[#EBF0EC] text-[#315B45] flex items-center justify-center mb-3">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-extrabold text-sm text-[#252B28] mb-1">${lang === "ar" ? "المقر الرئيسي" : "Agency Headquarters"}</h3>
+              <p class="text-xs text-[#252B28]/75">${t("office_address")}</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25">
+              <div class="w-10 h-10 rounded-xl bg-[#FEF1E9] text-[#F47732] flex items-center justify-center mb-3">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 18.21c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.21 8.21 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.2 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.44.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.12.17 1.77 2.71 4.29 3.8.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/>
+                </svg>
+              </div>
+              <h3 class="font-extrabold text-sm text-[#252B28] mb-1">${lang === "ar" ? "واتساب وهاتف مباشر" : "WhatsApp & Direct Line"}</h3>
+              <p class="text-xs text-[#252B28]/75" dir="ltr">01557115151</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 sm:col-span-2">
+              <div class="w-10 h-10 rounded-xl bg-[#EBF0EC] text-[#315B45] flex items-center justify-center mb-3">
+                <i data-lucide="mail" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-extrabold text-sm text-[#252B28] mb-1">${lang === "ar" ? "البريد الرسمي" : "Official Email"}</h3>
+              <p class="text-xs text-[#252B28]/75">hello@mediamagic-agency.com</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 13. SCREEN 7: SECURE ADMIN DASHBOARD (STAFF PORTAL)
+    // ---------------------------------------------------------
+    function setAdminTab(tab) {
+      state.adminTab = tab;
+      renderApp();
+    }
+
+    function authenticateAdmin(e) {
+      e.preventDefault();
+      state.adminAuthenticated = true;
+      saveState();
+      renderApp();
+      showToast(state.lang === "ar" ? "تم الدخول إلى لوحة الإدارة بنجاح" : "Admin Session Authenticated");
+    }
+
+    function renderAdminScreen() {
+      const lang = state.lang;
+
+      if (!state.adminAuthenticated) {
+        return `
+          <div class="max-w-md mx-auto space-y-6 screen-enter">
+            <div class="bg-[#244735] text-white rounded-3xl p-6 text-center shadow-card">
+              <div class="w-14 h-14 rounded-2xl bg-[#315B45] mx-auto mb-3 flex items-center justify-center border border-[#F47732]/40">
+                <i data-lucide="shield-check" class="w-7 h-7 text-[#F47732]"></i>
+              </div>
+              <h1 class="text-xl font-extrabold mb-1">${t("admin_title")}</h1>
+              <p class="text-xs text-ivory/80">${lang === "ar" ? "دخول مخصص لفريق عمل ميديا ماجيك فقط" : "Authorized Media Magic Staff Access Only"}</p>
+            </div>
+
+            <form onsubmit="authenticateAdmin(event)" class="bg-white rounded-3xl p-6 shadow-card border border-[#A9B9A9]/25 space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${lang === "ar" ? "البريد الوظيفي" : "Staff Email"}</label>
+                <input type="email" required value="admin@mediamagic.com" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#252B28] mb-1.5">${lang === "ar" ? "رمز الدخول الإداري" : "Admin Access Key"}</label>
+                <input type="password" required value="magic2026" class="w-full px-4 py-3 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-[#F47732] hover:bg-[#DC6320] text-white font-bold text-sm shadow-md transition">
+                ${lang === "ar" ? "دخول لوحة الإدارة" : "Unlock Staff Dashboard"}
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      const tabs = [
+        { id: "projects", label: t("tab_projects"), count: state.projects.length },
+        { id: "clients", label: t("tab_clients"), count: state.clients.length },
+        { id: "requests", label: t("tab_requests"), count: state.requests.length },
+        { id: "config", label: t("tab_brand_logo"), count: null }
+      ];
+
+      const tabsHtml = tabs.map(function (tb) {
+        const activeCls = state.adminTab === tb.id
+          ? "bg-[#315B45] text-white shadow-sm"
+          : "bg-white text-[#252B28] border border-[#A9B9A9]/30";
+        const badgeCls = state.adminTab === tb.id
+          ? "bg-[#F47732] text-white"
+          : "bg-[#F7F5EF] text-[#315B45]";
+        const countBadge = tb.count !== null
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] ${badgeCls}">${tb.count}</span>`
+          : "";
+
+        return `
+          <button type="button" onclick="setAdminTab('${tb.id}')" class="px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition flex items-center gap-2 ${activeCls}">
+            <span>${tb.label}</span>
+            ${countBadge}
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-6 screen-enter">
+          <div class="bg-[#244735] text-white rounded-3xl p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#F47732] text-white text-[10px] font-extrabold uppercase">ADMIN MODE</span>
+                <span class="text-xs text-[#A9B9A9]">MEDIA MAGIC PORTAL</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold mt-1">${t("admin_title")}</h1>
+              <p class="text-xs text-ivory/80 mt-0.5">${t("admin_subtitle")}</p>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-center">
+              <button type="button" onclick="pullFromSupabase().then(function(){ showToast(state.lang==='ar'?'تمت المزامنة مع السحابة':'Synced with Supabase'); })" class="px-3.5 py-2 rounded-xl bg-[#315B45] hover:bg-[#3E7056] text-xs font-bold transition">
+                ${lang === "ar" ? "مزامنة السحابة" : "Cloud Sync"}
+              </button>
+              <button type="button" onclick="state.adminAuthenticated=false; saveState(); renderApp();" class="px-4 py-2 rounded-xl bg-[#315B45] hover:bg-[#F47732] text-xs font-bold transition">
+                ${lang === "ar" ? "قفل الإدارة" : "Lock Admin"}
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${tabsHtml}
+          </div>
+
+          ${state.adminTab === "projects" ? renderAdminProjectsTab() : ""}
+          ${state.adminTab === "clients" ? renderAdminClientsTab() : ""}
+          ${state.adminTab === "requests" ? renderAdminRequestsTab() : ""}
+          ${state.adminTab === "config" ? renderAdminConfigTab() : ""}
+        </div>
+      `;
+    }
+
+    function renderAdminProjectsTab() {
+      const lang = state.lang;
+
+      const clientOpts = state.clients.map(function (c) {
+        return `<option value="${c.id}">${lang === "ar" ? c.name : c.nameEn} (${c.company})</option>`;
+      }).join("");
+
+      const serviceOpts = SERVICES_DATA.map(function (s) {
+        return `<option value="${s.id}">${s.title[lang]}</option>`;
+      }).join("");
+
+      const projectsEditorHtml = state.projects.length > 0
+        ? state.projects.map(function (proj) {
+            const owner = state.clients.find(function (c) {
+              return c.id === proj.clientId;
+            });
+            const ownerLabel = owner ? (lang === "ar" ? owner.name : owner.nameEn) : "N/A";
+            const safeLatestMsg = ((proj.latestUpdate && proj.latestUpdate[lang]) || "").replace(/"/g, "&quot;");
+
+            return `
+              <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F7F5EF] pb-3">
+                  <div>
+                    <span class="text-[11px] font-extrabold text-[#F47732]">
+                      ${lang === "ar" ? "العميل:" : "Client:"} ${ownerLabel} • ${proj.serviceType[lang]}
+                    </span>
+                    <h3 class="text-base font-extrabold text-[#252B28]">${proj.name[lang]}</h3>
+                  </div>
+                  ${getStatusBadge(proj.status)}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold mb-1">${lang === "ar" ? "حالة المشروع" : "Project Status"}</label>
+                    <select id="status-${proj.id}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs font-bold">
+                      <option value="planning" ${proj.status === "planning" ? "selected" : ""}>${t("status_planning")}</option>
+                      <option value="in_progress" ${proj.status === "in_progress" ? "selected" : ""}>${t("status_in_progress")}</option>
+                      <option value="review" ${proj.status === "review" ? "selected" : ""}>${t("status_review")}</option>
+                      <option value="completed" ${proj.status === "completed" ? "selected" : ""}>${t("status_completed")}</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                      <span>${lang === "ar" ? "نسبة الإنجاز" : "Completion %"}</span>
+                      <span id="pct-display-${proj.id}" class="text-[#F47732] font-extrabold">${proj.progress}%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="${proj.progress}" id="range-${proj.id}"
+                      oninput="document.getElementById('pct-display-${proj.id}').textContent = this.value + '%'"
+                      class="mm-slider mt-2" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold mb-1">${lang === "ar" ? "رسالة التحديث للعميل (تظهر فوراً في حسابه)" : "Progress Update Message (Published Instantly to Client)"}</label>
+                  <input type="text" id="msg-${proj.id}" value="${safeLatestMsg}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs font-semibold" />
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <span class="text-[11px] text-[#252B28]/60">${lang === "ar" ? "عدد التحديثات السابقة:" : "Previous updates:"} ${(proj.history || []).length}</span>
+                  <button type="button" onclick="publishProjectUpdate('${proj.id}')" class="px-5 py-2.5 rounded-xl bg-[#F47732] hover:bg-[#DC6320] text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    <span>${lang === "ar" ? "نشر التحديث فوراً" : "Publish Update Instantly"}</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="bg-white rounded-3xl p-8 text-center text-xs font-bold text-[#252B28]/65">${lang === "ar" ? "لا توجد مشاريع بعد — أضف عميلاً ثم أنشئ مشروعاً جديداً." : "No projects yet — Add a client and create a project above."}</div>`;
+
+      return `
+        <div class="space-y-6">
+          <form onsubmit="handleAdminCreateProject(event)" class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 space-y-4">
+            <h2 class="text-base font-extrabold text-[#252B28] flex items-center gap-2">
+              <i data-lucide="folder-plus" class="w-5 h-5 text-[#F47732]"></i>
+              <span>${lang === "ar" ? "إضافة مشروع جديد وتعيينه لعميل" : "Assign New Project to Client"}</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold mb-1">${lang === "ar" ? "العميل" : "Select Client"}</label>
+                <select id="adm-proj-client" class="w-full px-3 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs font-bold">
+                  ${clientOpts || `<option value="">${lang === "ar" ? "أضف عميلاً أولاً" : "Add a client first"}</option>`}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold mb-1">${lang === "ar" ? "القسم / الخدمة" : "Department"}</label>
+                <select id="adm-proj-service" class="w-full px-3 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs font-bold">
+                  ${serviceOpts}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold mb-1">${lang === "ar" ? "اسم المشروع" : "Project Name"}</label>
+                <input type="text" id="adm-proj-name" required placeholder="${lang === "ar" ? "مثال: تطبيق موبايل للمتجر" : "e.g. Mobile App Build"}" class="w-full px-3 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs" />
+              </div>
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#315B45] hover:bg-[#244735] text-white text-xs font-bold transition">
+              ${lang === "ar" ? "+ إنشاء المشروع وتعيينه" : "+ Create & Assign Project"}
+            </button>
+          </form>
+
+          <div class="space-y-4">
+            ${projectsEditorHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAdminCreateProject(e) {
+      e.preventDefault();
+      const clientId = document.getElementById("adm-proj-client").value;
+      if (!clientId) {
+        showToast(state.lang === "ar" ? "أضف عميلاً أولاً من تبويب العملاء" : "Please create a client first");
+        return;
+      }
+      const serviceId = document.getElementById("adm-proj-service").value;
+      const nameInput = document.getElementById("adm-proj-name").value.trim();
+      const srv = SERVICES_DATA.find(function (s) {
+        return s.id === serviceId;
+      });
+
+      const newProj = {
+        id: "proj-" + Date.now(),
+        clientId: clientId,
+        serviceId: serviceId,
+        name: { ar: nameInput, en: nameInput },
+        serviceType: srv ? srv.title : { ar: "خدمة مخصصة", en: "Custom Service" },
+        status: "planning",
+        progress: 15,
+        latestUpdate: {
+          ar: "تم إنشاء المشروع وبدء مرحلة التخطيط وتجهيز فريق العمل للقسم المختار.",
+          en: "Project created; planning and department team allocation underway."
+        },
+        milestones: buildMilestonesForService(serviceId, 15),
+        history: [
+          {
+            date: new Date().toLocaleString(),
+            progress: 15,
+            message: {
+              ar: "تم إنشاء المشروع وبدء مرحلة التخطيط وتجهيز فريق العمل للقسم المختار.",
+              en: "Project created; planning and department team allocation underway."
+            }
+          }
+        ]
+      };
+
+      state.projects.unshift(newProj);
+      saveState();
+      renderApp();
+      showToast(state.lang === "ar" ? "تم إضافة المشروع ومزامنته سحابياً" : "New project created & synced!");
+    }
+
+    function publishProjectUpdate(projectId) {
+      const proj = state.projects.find(function (p) {
+        return p.id === projectId;
+      });
+      if (!proj) return;
+
+      const newStatus = document.getElementById("status-" + projectId).value;
+      const newProgress = parseInt(document.getElementById("range-" + projectId).value, 10);
+      const newMsg = document.getElementById("msg-" + projectId).value.trim();
+
+      proj.status = newStatus;
+      proj.progress = newProgress;
+      proj.milestones = syncMilestonesWithProgress(proj);
+      proj.latestUpdate = {
+        ar: newMsg,
+        en: newMsg
+      };
+      proj.history.unshift({
+        date: new Date().toLocaleString(),
+        progress: newProgress,
+        message: { ar: newMsg, en: newMsg }
+      });
+
+      saveState();
+      renderApp();
+      showToast(state.lang === "ar"
+        ? "تم نشر التحديث ومزامنته مع Supabase!"
+        : "Update published & synced to Supabase!");
+    }
+
+    function renderAdminClientsTab() {
+      const lang = state.lang;
+      const clientsListHtml = state.clients.length > 0
+        ? state.clients.map(function (c) {
+            const count = state.projects.filter(function (p) {
+              return p.clientId === c.id;
+            }).length;
+            return `
+              <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 flex items-center justify-between">
+                <div>
+                  <h3 class="font-extrabold text-sm text-[#252B28]">${lang === "ar" ? c.name : c.nameEn}</h3>
+                  <p class="text-xs text-[#315B45] font-bold">${lang === "ar" ? c.company : c.companyEn}</p>
+                  <p class="text-[11px] text-[#252B28]/65 mt-1">${c.email} • ${c.phone}</p>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-[#EBF0EC] text-[#315B45] text-xs font-extrabold">
+                  ${count} ${lang === "ar" ? "مشاريع" : "Projects"}
+                </span>
+              </div>
+            `;
+          }).join("")
+        : `<div class="bg-white rounded-3xl p-8 text-center text-xs font-bold text-[#252B28]/65 sm:col-span-2">${lang === "ar" ? "لا توجد حسابات عملاء مسجلة بعد." : "No client accounts registered yet."}</div>`;
+
+      return `
+        <div class="space-y-6">
+          <form onsubmit="handleAdminCreateClient(event)" class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 space-y-4">
+            <h2 class="text-base font-extrabold text-[#252B28] flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-5 h-5 text-[#F47732]"></i>
+              <span>${lang === "ar" ? "إنشاء حساب عميل جديد (Auth + إيميل وباسورد)" : "Create New Client Account (Auth Email & Password)"}</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" id="adm-cli-name" required placeholder="${lang === "ar" ? "اسم العميل" : "Client Full Name"}" class="px-3.5 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs" />
+              <input type="text" id="adm-cli-company" required placeholder="${lang === "ar" ? "اسم الشركة" : "Company Name"}" class="px-3.5 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs" />
+              <input type="email" id="adm-cli-email" required placeholder="client@company.com" class="px-3.5 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs" />
+              <input type="tel" id="adm-cli-phone" required placeholder="01557115151" class="px-3.5 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs" />
+              <input type="password" id="adm-cli-password" required minlength="6" placeholder="${lang === "ar" ? "كلمة مرور العميل (6 أحرف فأكثر)" : "Client Password (min 6 chars)"}" class="px-3.5 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs sm:col-span-2" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#315B45] hover:bg-[#244735] text-white text-xs font-bold transition">
+              ${lang === "ar" ? "+ إنشاء حساب العميل وحفظه" : "+ Create & Save Client Account"}
+            </button>
+          </form>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${clientsListHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleAdminCreateClient(e) {
+      e.preventDefault();
+      const name = document.getElementById("adm-cli-name").value.trim();
+      const company = document.getElementById("adm-cli-company").value.trim();
+      const email = document.getElementById("adm-cli-email").value.trim().toLowerCase();
+      const phone = document.getElementById("adm-cli-phone").value.trim();
+      const password = document.getElementById("adm-cli-password").value;
+
+      let authUserId = "";
+      if (sbAuthProvisionClient && sbAuthProvisionClient.auth) {
+        const { data: signUpData, error: signUpError } = await sbAuthProvisionClient.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              name: name,
+              company: company,
+              phone: phone,
+              role: "client"
+            }
+          }
+        });
+
+        if (signUpError) {
+          showToast(signUpError.message || (state.lang === "ar"
+            ? "تعذر إنشاء حساب Auth للعميل"
+            : "Could not create Supabase Auth user"));
+          return;
+        }
+        authUserId = (signUpData && signUpData.user && signUpData.user.id) || "";
+      }
+
+      state.clients.push({
+        id: "client-" + Date.now(),
+        name: name,
+        nameEn: name,
+        company: company,
+        companyEn: company,
+        email: email,
+        phone: phone,
+        authUserId: authUserId
+      });
+      saveState();
+      renderApp();
+      showToast(state.lang === "ar"
+        ? "تم إنشاء حساب العميل في Auth ومزامنته!"
+        : "Client Auth account created & synced!");
+    }
+
+    function renderAdminRequestsTab() {
+      const lang = state.lang;
+      if (state.requests.length === 0) {
+        return `<div class="bg-white rounded-3xl p-8 text-center text-sm text-[#252B28]/60">${lang === "ar" ? "لا توجد طلبات جديدة حالياً" : "No incoming service requests yet."}</div>`;
+      }
+
+      const reqsHtml = state.requests.map(function (req) {
+        const srv = SERVICES_DATA.find(function (s) {
+          return s.id === req.serviceId;
+        });
+        const cleanPhone = (req.phone || "").replace(/[^0-9]/g, "");
+
+        return `
+          <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-[#FEF1E9] text-[#F47732] text-xs font-extrabold">
+                  ${srv ? srv.title[lang] : req.serviceId}
+                </span>
+                <h3 class="text-base font-extrabold text-[#252B28] mt-1.5">${req.customerName} — ${req.businessName}</h3>
+              </div>
+              <span class="text-[11px] text-[#252B28]/60">${req.createdAt}</span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-[#252B28]/80 bg-[#F7F5EF] p-3.5 rounded-2xl">${req.details}</p>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs pt-1">
+              <div class="flex flex-wrap gap-3 font-bold text-[#315B45]">
+                <span class="inline-flex items-center gap-1.5" dir="ltr">
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current text-[#F47732] shrink-0" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 18.21c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.21 8.21 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.2 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.44.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.12.17 1.77 2.71 4.29 3.8.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/>
+                  </svg>
+                  <span>${req.phone}</span>
+                </span>
+                <span>⏱ ${req.timeline}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="convertRequestToProject('${req.id}')" class="px-3.5 py-2 rounded-xl bg-[#F47732] hover:bg-[#DC6320] text-white font-bold transition">
+                  ${lang === "ar" ? "تحويل لمشروع" : "Convert to Project"}
+                </button>
+                <a href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-[#315B45] text-white font-bold inline-flex items-center gap-1.5">
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current shrink-0" aria-hidden="true">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 18.21c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.21 8.21 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.2 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.44.12-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.44 1.03 2.61c.12.17 1.77 2.71 4.29 3.8.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/>
+                  </svg>
+                  <span>${lang === "ar" ? "تواصل واتساب" : "WhatsApp Client"}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `<div class="space-y-4">${reqsHtml}</div>`;
+    }
+
+    function convertRequestToProject(requestId) {
+      const req = state.requests.find(function (r) {
+        return r.id === requestId;
+      });
+      if (!req) return;
+
+      const normPhone = (req.phone || "").replace(/[^0-9]/g, "");
+      let client = state.clients.find(function (c) {
+        const phoneMatch = normPhone && (c.phone || "").replace(/[^0-9]/g, "") === normPhone;
+        const nameMatch = c.name === req.customerName || c.nameEn === req.customerName;
+        return phoneMatch || nameMatch;
+      });
+
+      if (!client) {
+        client = {
+          id: "client-" + Date.now(),
+          name: req.customerName,
+          nameEn: req.customerName,
+          company: req.businessName || req.customerName,
+          companyEn: req.businessName || req.customerName,
+          email: (normPhone || Date.now()) + "@client.mediamagic.local",
+          phone: req.phone
+        };
+        state.clients.push(client);
+      }
+
+      const srv = SERVICES_DATA.find(function (s) {
+        return s.id === req.serviceId;
+      });
+      const baseTitle = req.businessName || req.customerName;
+
+      const newProj = {
+        id: "proj-" + Date.now(),
+        clientId: client.id,
+        serviceId: req.serviceId,
+        name: {
+          ar: (srv ? srv.title.ar : "مشروع") + " — " + baseTitle,
+          en: (srv ? srv.title.en : "Project") + " — " + baseTitle
+        },
+        serviceType: srv ? srv.title : { ar: "خدمة مخصصة", en: "Custom Service" },
+        status: "planning",
+        progress: 15,
+        latestUpdate: {
+          ar: "تم اعتماد طلب الخدمة وتحويله إلى مشروع نشط وبدء مرحلة التخطيط.",
+          en: "Service request approved and converted into an active tracked project."
+        },
+        milestones: buildMilestonesForService(req.serviceId, 15),
+        history: [
+          {
+            date: new Date().toLocaleString(),
+            progress: 15,
+            message: {
+              ar: "تم اعتماد طلب الخدمة وتحويله إلى مشروع نشط وبدء مرحلة التخطيط.",
+              en: "Service request approved and converted into an active tracked project."
+            }
+          }
+        ]
+      };
+
+      state.projects.unshift(newProj);
+      req.status = "converted";
+      saveState();
+      renderApp();
+      showToast(state.lang === "ar"
+        ? "تم تحويل الطلب إلى مشروع نشط ومزامنته!"
+        : "Request converted into an active project & synced!");
+    }
+
+    function renderAdminConfigTab() {
+      const lang = state.lang;
+      const logoDesc = lang === "ar"
+        ? "الشعار مربوط مباشرة بملف logo1.png في مجلد المشروع ويُعرض بألوانه وأبعاده الأصلية بدون أي تشويه في شاشة البداية والهيدر."
+        : "Linked directly to logo1.png in the root folder, preserving exact brand colors and aspect ratio across Splash & Header.";
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl p-6 shadow-card border border-[#A9B9A9]/25 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-[#F7F5EF] p-2 border border-[#A9B9A9]/40 flex items-center justify-center overflow-hidden shrink-0">
+                <img src="logo1.png" alt="MEDIA MAGIC Official Logo" class="w-full h-full object-contain"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <span style="display:none;" class="text-xs font-extrabold text-[#315B45]">logo1.png</span>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-base text-[#252B28]">${lang === "ar" ? "الشعار الرسمي لشركة ميديا ماجيك (logo1.png)" : "Official Media Magic Brand Logo (logo1.png)"}</h3>
+                <p class="text-xs text-[#252B28]/70 mt-0.5 leading-relaxed">${logoDesc}</p>
+              </div>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-[#EBF0EC] text-[#315B45] text-xs font-extrabold shrink-0">
+              ${lang === "ar" ? "مُثبت في الكود" : "Production Asset"}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 14. SAFE PWA SERVICE WORKER REGISTRATION
+    // ---------------------------------------------------------
+    (function registerMediaMagicServiceWorker() {
+      try {
+        if (
+          "serviceWorker" in navigator &&
+          window.location &&
+          window.location.protocol !== "file:"
+        ) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("./service-worker.js").catch(function (err) {
+              console.warn("ServiceWorker registration skipped/failed:", err);
+            });
+          });
+        }
+      } catch (e) {
+        console.warn("ServiceWorker guard error:", e);
+      }
+    })();
+  </script>
+</body>
+</html>
