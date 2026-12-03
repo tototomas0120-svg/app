@@ -23,8 +23,10 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Supabase JS SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Firebase JS SDK (Compat for seamless HTML script integration) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <!-- Tailwind Custom Design Tokens -->
   <script>
@@ -340,198 +342,181 @@
   </div>
 
   <!-- =========================================================
-       APPLICATION LOGIC, SUPABASE SYNC & STATE ENGINE
+       APPLICATION LOGIC, FIREBASE SYNC & STATE ENGINE
        ========================================================= -->
   <script>
     // ---------------------------------------------------------
-    // 0. SUPABASE CLIENT & CLOUD SYNC ENGINE
+    // 0. FIREBASE AUTH + FIRESTORE CLOUD SYNC ENGINE
     // ---------------------------------------------------------
-    const SUPABASE_URL = "https://lanrjdhhxqewdknymuzf.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_ib4nCwSjQXg0EVjjMrDAQg_2eYn6XLp";
+    const firebaseConfig = {
+      apiKey: "AIzaSyCayokgAm8m5s9zO4AZBJkMb1uQiBbivWw",
+      authDomain: "media-magic-cd535.firebaseapp.com",
+      projectId: "media-magic-cd535",
+      storageBucket: "media-magic-cd535.firebasestorage.app",
+      messagingSenderId: "401663687509",
+      appId: "1:401663687509:web:22f829a10b884a8137cddc",
+      measurementId: "G-YY6NMZ5KTT"
+    };
+
     const STORAGE_KEY = "media_magic_app_state_v4";
 
-    const sbClient = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbProvisionApp = null;
+    let fbProvisionAuth = null;
 
-    // Secondary client so creating a client via Auth signUp never replaces the active session
-    const sbAuthProvisionClient = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-          auth: {
-            persistSession: false,
-            autoRefreshToken: false,
-            detectSessionInUrl: false,
-            storageKey: "mm_auth_provision_temp"
-          }
-        })
-      : null;
+    if (window.firebase && typeof window.firebase.initializeApp === "function") {
+      fbApp = window.firebase.apps && window.firebase.apps.length
+        ? window.firebase.app()
+        : window.firebase.initializeApp(firebaseConfig);
+      fbAuth = fbApp.auth();
+      fbDb = fbApp.firestore();
 
-    let realtimeChannel = null;
+      const existingProvision = (window.firebase.apps || []).find(function (a) {
+        return a.name === "mm_provision_app";
+      });
+      fbProvisionApp = existingProvision || window.firebase.initializeApp(firebaseConfig, "mm_provision_app");
+      fbProvisionAuth = fbProvisionApp.auth();
+    }
 
-    function serializeClientRow(c) {
+    let firestoreUnsubscribers = [];
+
+    function serializeClientDoc(c) {
       return {
         id: String(c.id),
         name: c.name || c.nameEn || "",
-        email: c.email || "",
+        nameEn: c.nameEn || c.name || "",
+        company: c.company || "",
+        companyEn: c.companyEn || c.company || "",
+        email: (c.email || "").toLowerCase(),
         phone: c.phone || "",
-        password: JSON.stringify({
-          nameEn: c.nameEn || c.name || "",
-          company: c.company || "",
-          companyEn: c.companyEn || c.company || "",
-          authUserId: c.authUserId || ""
-        })
+        authUserId: c.authUserId || ""
       };
     }
 
-    function deserializeClientRow(row) {
-      let meta = {};
-      try {
-        if (row.password && row.password.startsWith("{")) {
-          meta = JSON.parse(row.password);
-        }
-      } catch (e) {}
+    function deserializeClientDoc(docId, data) {
+      const d = data || {};
       return {
-        id: row.id,
-        name: row.name || meta.nameEn || "",
-        nameEn: meta.nameEn || row.name || "",
-        company: meta.company || "",
-        companyEn: meta.companyEn || meta.company || "",
-        email: row.email || "",
-        phone: row.phone || "",
-        authUserId: meta.authUserId || ""
+        id: String(d.id || docId),
+        name: d.name || d.nameEn || "",
+        nameEn: d.nameEn || d.name || "",
+        company: d.company || "",
+        companyEn: d.companyEn || d.company || "",
+        email: d.email || "",
+        phone: d.phone || "",
+        authUserId: d.authUserId || ""
       };
     }
 
-    function serializeRequestRow(r) {
+    function serializeRequestDoc(r) {
       return {
         id: String(r.id),
-        client_name: r.customerName || "",
+        customerName: r.customerName || "",
         phone: r.phone || "",
-        service: r.serviceId || "",
-        details: JSON.stringify({
-          businessName: r.businessName || "",
-          timeline: r.timeline || "",
-          details: r.details || "",
-          createdAt: r.createdAt || ""
-        }),
-        status: r.status || "new"
+        businessName: r.businessName || "",
+        serviceId: r.serviceId || "",
+        timeline: r.timeline || "",
+        details: r.details || "",
+        status: r.status || "new",
+        createdAt: r.createdAt || new Date().toLocaleString()
       };
     }
 
-    function deserializeRequestRow(row) {
-      let meta = {};
-      try {
-        if (row.details && row.details.startsWith("{")) {
-          meta = JSON.parse(row.details);
-        }
-      } catch (e) {}
+    function deserializeRequestDoc(docId, data) {
+      const d = data || {};
       return {
-        id: row.id,
-        customerName: row.client_name || "",
-        phone: row.phone || "",
-        businessName: meta.businessName || "",
-        serviceId: row.service || "",
-        timeline: meta.timeline || "",
-        details: meta.details !== undefined ? meta.details : (row.details || ""),
-        status: row.status || "new",
-        createdAt: meta.createdAt || row.created_at || ""
+        id: String(d.id || docId),
+        customerName: d.customerName || "",
+        phone: d.phone || "",
+        businessName: d.businessName || "",
+        serviceId: d.serviceId || "",
+        timeline: d.timeline || "",
+        details: d.details || "",
+        status: d.status || "new",
+        createdAt: d.createdAt || ""
       };
     }
 
-    function serializeProjectRow(p) {
+    function serializeProjectDoc(p) {
       return {
         id: String(p.id),
-        client_id: String(p.clientId || ""),
-        client_name: (p.name && (p.name.ar || p.name.en)) || "",
-        title: JSON.stringify(p.name || { ar: "", en: "" }),
-        department: JSON.stringify({
-          serviceId: p.serviceId || "",
-          serviceType: p.serviceType || { ar: "", en: "" }
-        }),
-        progress: Number(p.progress || 0),
+        clientId: String(p.clientId || ""),
+        serviceId: p.serviceId || "web-development",
+        name: p.name || { ar: "", en: "" },
+        serviceType: p.serviceType || { ar: "", en: "" },
         status: p.status || "planning",
-        last_update: JSON.stringify(p.latestUpdate || { ar: "", en: "" }),
-        updates: {
-          milestones: p.milestones || [],
-          history: p.history || []
-        }
+        progress: Number(p.progress || 0),
+        latestUpdate: p.latestUpdate || { ar: "", en: "" },
+        milestones: Array.isArray(p.milestones) ? p.milestones : [],
+        history: Array.isArray(p.history) ? p.history : []
       };
     }
 
-    function deserializeProjectRow(row) {
-      let nameObj = { ar: row.client_name || "", en: row.client_name || "" };
-      let deptObj = { serviceId: "web-development", serviceType: { ar: row.department || "", en: row.department || "" } };
-      let latestObj = { ar: row.last_update || "", en: row.last_update || "" };
-
-      try {
-        if (row.title && row.title.startsWith("{")) nameObj = JSON.parse(row.title);
-      } catch (e) {}
-      try {
-        if (row.department && row.department.startsWith("{")) deptObj = JSON.parse(row.department);
-      } catch (e) {}
-      try {
-        if (row.last_update && row.last_update.startsWith("{")) latestObj = JSON.parse(row.last_update);
-      } catch (e) {}
-
-      const updatesPayload = row.updates && typeof row.updates === "object" ? row.updates : {};
-      const progressVal = Number(row.progress || 0);
-
+    function deserializeProjectDoc(docId, data) {
+      const d = data || {};
+      const progressVal = Number(d.progress || 0);
+      const serviceId = d.serviceId || "web-development";
       return {
-        id: row.id,
-        clientId: row.client_id || "",
-        serviceId: deptObj.serviceId || "web-development",
-        name: nameObj,
-        serviceType: deptObj.serviceType || { ar: "", en: "" },
-        status: row.status || "planning",
+        id: String(d.id || docId),
+        clientId: String(d.clientId || ""),
+        serviceId: serviceId,
+        name: d.name || { ar: "", en: "" },
+        serviceType: d.serviceType || { ar: "", en: "" },
+        status: d.status || "planning",
         progress: progressVal,
-        latestUpdate: latestObj,
-        milestones: Array.isArray(updatesPayload.milestones)
-          ? updatesPayload.milestones
-          : buildMilestonesForService(deptObj.serviceId || "web-development", progressVal),
-        history: Array.isArray(updatesPayload.history) ? updatesPayload.history : []
+        latestUpdate: d.latestUpdate || { ar: "", en: "" },
+        milestones: Array.isArray(d.milestones)
+          ? d.milestones
+          : buildMilestonesForService(serviceId, progressVal),
+        history: Array.isArray(d.history) ? d.history : []
       };
     }
 
-    async function pushStateToSupabase(stateObj) {
-      if (!sbClient || !stateObj) return;
+    async function pushStateToFirestore(stateObj) {
+      if (!fbDb || !stateObj) return;
       try {
-        if (Array.isArray(stateObj.clients) && stateObj.clients.length) {
-          const rows = stateObj.clients.map(serializeClientRow);
-          const { error } = await sbClient.from("clients").upsert(rows, { onConflict: "id" });
-          if (error) console.warn("Supabase clients upsert warning:", error.message);
-        }
-        if (Array.isArray(stateObj.requests) && stateObj.requests.length) {
-          const rows = stateObj.requests.map(serializeRequestRow);
-          const { error } = await sbClient.from("requests").upsert(rows, { onConflict: "id" });
-          if (error) console.warn("Supabase requests upsert warning:", error.message);
-        }
-        if (Array.isArray(stateObj.projects) && stateObj.projects.length) {
-          const rows = stateObj.projects.map(serializeProjectRow);
-          const { error } = await sbClient.from("projects").upsert(rows, { onConflict: "id" });
-          if (error) console.warn("Supabase projects upsert warning:", error.message);
-        }
+        const batch = fbDb.batch();
+
+        (stateObj.clients || []).forEach(function (c) {
+          const ref = fbDb.collection("clients").doc(String(c.id));
+          batch.set(ref, serializeClientDoc(c), { merge: true });
+        });
+
+        (stateObj.requests || []).forEach(function (r) {
+          const ref = fbDb.collection("requests").doc(String(r.id));
+          batch.set(ref, serializeRequestDoc(r), { merge: true });
+        });
+
+        (stateObj.projects || []).forEach(function (p) {
+          const ref = fbDb.collection("projects").doc(String(p.id));
+          batch.set(ref, serializeProjectDoc(p), { merge: true });
+        });
+
+        await batch.commit();
       } catch (err) {
-        console.warn("Supabase push error:", err);
+        console.warn("Firestore push error:", err);
       }
     }
 
-    async function pullFromSupabase() {
-      if (!sbClient) return null;
+    async function pullFromFirestore() {
+      if (!fbDb) return null;
       try {
-        const [cRes, rRes, pRes] = await Promise.all([
-          sbClient.from("clients").select("*"),
-          sbClient.from("requests").select("*"),
-          sbClient.from("projects").select("*")
+        const [cSnap, rSnap, pSnap] = await Promise.all([
+          fbDb.collection("clients").get(),
+          fbDb.collection("requests").get(),
+          fbDb.collection("projects").get()
         ]);
 
-        if (cRes.error || rRes.error || pRes.error) {
-          console.warn("Supabase pull warning:", cRes.error || rRes.error || pRes.error);
-          return null;
-        }
-
-        state.clients = (cRes.data || []).map(deserializeClientRow);
-        state.requests = (rRes.data || []).map(deserializeRequestRow);
-        state.projects = (pRes.data || []).map(deserializeProjectRow);
+        state.clients = cSnap.docs.map(function (doc) {
+          return deserializeClientDoc(doc.id, doc.data());
+        });
+        state.requests = rSnap.docs.map(function (doc) {
+          return deserializeRequestDoc(doc.id, doc.data());
+        });
+        state.projects = pSnap.docs.map(function (doc) {
+          return deserializeProjectDoc(doc.id, doc.data());
+        });
 
         if (
           state.loggedInClientId &&
@@ -549,22 +534,49 @@
         renderApp();
         return state;
       } catch (err) {
-        console.warn("Supabase pull error:", err);
+        console.warn("Firestore pull error:", err);
         return null;
       }
     }
 
-    function subscribeToSupabaseRealtime() {
-      if (!sbClient || typeof sbClient.channel !== "function" || realtimeChannel) return;
+    function subscribeToFirestoreRealtime() {
+      if (!fbDb || firestoreUnsubscribers.length) return;
       try {
-        realtimeChannel = sbClient
-          .channel("media_magic_realtime")
-          .on("postgres_changes", { event: "*", schema: "public" }, function () {
-            pullFromSupabase();
-          })
-          .subscribe();
+        const unsubClients = fbDb.collection("clients").onSnapshot(function (snap) {
+          state.clients = snap.docs.map(function (doc) {
+            return deserializeClientDoc(doc.id, doc.data());
+          });
+          if (
+            state.loggedInClientId &&
+            !state.clients.some(function (c) {
+              return String(c.id) === String(state.loggedInClientId);
+            })
+          ) {
+            state.loggedInClientId = null;
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderApp();
+        });
+
+        const unsubRequests = fbDb.collection("requests").onSnapshot(function (snap) {
+          state.requests = snap.docs.map(function (doc) {
+            return deserializeRequestDoc(doc.id, doc.data());
+          });
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderApp();
+        });
+
+        const unsubProjects = fbDb.collection("projects").onSnapshot(function (snap) {
+          state.projects = snap.docs.map(function (doc) {
+            return deserializeProjectDoc(doc.id, doc.data());
+          });
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          renderApp();
+        });
+
+        firestoreUnsubscribers = [unsubClients, unsubRequests, unsubProjects];
       } catch (err) {
-        console.warn("Supabase realtime warning:", err);
+        console.warn("Firestore realtime warning:", err);
       }
     }
 
@@ -1170,7 +1182,7 @@
     ];
 
     // ---------------------------------------------------------
-    // 4. APPLICATION STATE (Clean Seed + Supabase Cloud Sync)
+    // 4. APPLICATION STATE (Clean Seed + Firebase Cloud Sync)
     // ---------------------------------------------------------
     const DEFAULT_STATE = {
       lang: "ar",
@@ -1207,7 +1219,7 @@
       } catch (e) {
         console.warn("Could not save state:", e);
       }
-      pushStateToSupabase(state);
+      pushStateToFirestore(state);
     }
 
     // ---------------------------------------------------------
@@ -1216,8 +1228,8 @@
     window.addEventListener("DOMContentLoaded", function () {
       applyLanguageAttributes();
       renderApp();
-      pullFromSupabase();
-      subscribeToSupabaseRealtime();
+      pullFromFirestore();
+      subscribeToFirestoreRealtime();
 
       setTimeout(function () {
         const bar = document.getElementById("splash-progress");
@@ -1892,8 +1904,8 @@
 
       document.getElementById("service-request-form").reset();
       showToast(state.lang === "ar"
-        ? "تم استلام طلبك وحفظه سحابياً بنجاح!"
-        : "Service request submitted & synced to cloud!");
+        ? "تم استلام طلبك وحفظه في Firebase بنجاح!"
+        : "Service request submitted & synced to Firebase!");
     }
 
     function submitViaWhatsApp() {
@@ -2178,45 +2190,48 @@
 
       const loginEmail = matchedClient ? (matchedClient.email || "").trim().toLowerCase() : identifier;
 
-      if (sbClient && loginEmail.indexOf("@") !== -1) {
-        const { data: authData, error: authError } = await sbClient.auth.signInWithPassword({
-          email: loginEmail,
-          password: password
-        });
+      if (fbAuth && loginEmail.indexOf("@") !== -1) {
+        try {
+          const cred = await fbAuth.signInWithEmailAndPassword(loginEmail, password);
+          const user = cred && cred.user;
+          if (!user) {
+            showToast(state.lang === "ar"
+              ? "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+              : "Invalid email or password");
+            return;
+          }
 
-        if (authError || !authData || !authData.user) {
+          if (!matchedClient) {
+            matchedClient = state.clients.find(function (c) {
+              return (c.email || "").toLowerCase() === loginEmail || c.authUserId === user.uid;
+            });
+          }
+
+          if (!matchedClient) {
+            matchedClient = {
+              id: "client-" + user.uid,
+              name: user.displayName || loginEmail,
+              nameEn: user.displayName || loginEmail,
+              company: "",
+              companyEn: "",
+              email: loginEmail,
+              phone: "",
+              authUserId: user.uid
+            };
+            state.clients.push(matchedClient);
+          }
+
+          state.loggedInClientId = matchedClient.id;
+          saveState();
+          renderApp();
+          showToast(state.lang === "ar" ? "تم تسجيل الدخول بنجاح" : "Signed in to Client Portal");
+          return;
+        } catch (authErr) {
           showToast(state.lang === "ar"
             ? "البريد الإلكتروني أو كلمة المرور غير صحيحة"
             : "Invalid email or password");
           return;
         }
-
-        if (!matchedClient) {
-          matchedClient = state.clients.find(function (c) {
-            return (c.email || "").toLowerCase() === loginEmail || c.authUserId === authData.user.id;
-          });
-        }
-
-        if (!matchedClient) {
-          const meta = authData.user.user_metadata || {};
-          matchedClient = {
-            id: "client-" + authData.user.id,
-            name: meta.name || loginEmail,
-            nameEn: meta.name || loginEmail,
-            company: meta.company || "",
-            companyEn: meta.company || "",
-            email: loginEmail,
-            phone: meta.phone || "",
-            authUserId: authData.user.id
-          };
-          state.clients.push(matchedClient);
-        }
-
-        state.loggedInClientId = matchedClient.id;
-        saveState();
-        renderApp();
-        showToast(state.lang === "ar" ? "تم تسجيل الدخول بنجاح" : "Signed in to Client Portal");
-        return;
       }
 
       if (matchedClient) {
@@ -2232,11 +2247,11 @@
     }
 
     async function logoutClient() {
-      if (sbClient && sbClient.auth) {
+      if (fbAuth) {
         try {
-          await sbClient.auth.signOut();
+          await fbAuth.signOut();
         } catch (err) {
-          console.warn("Auth signOut warning:", err);
+          console.warn("Firebase signOut warning:", err);
         }
       }
       state.loggedInClientId = null;
@@ -2425,7 +2440,7 @@
               <p class="text-xs text-ivory/80 mt-0.5">${t("admin_subtitle")}</p>
             </div>
             <div class="flex items-center gap-2 self-start sm:self-center">
-              <button type="button" onclick="pullFromSupabase().then(function(){ showToast(state.lang==='ar'?'تمت المزامنة مع السحابة':'Synced with Supabase'); })" class="px-3.5 py-2 rounded-xl bg-[#315B45] hover:bg-[#3E7056] text-xs font-bold transition">
+              <button type="button" onclick="pullFromFirestore().then(function(){ showToast(state.lang==='ar'?'تمت المزامنة مع Firebase':'Synced with Firebase'); })" class="px-3.5 py-2 rounded-xl bg-[#315B45] hover:bg-[#3E7056] text-xs font-bold transition">
                 ${lang === "ar" ? "مزامنة السحابة" : "Cloud Sync"}
               </button>
               <button type="button" onclick="state.adminAuthenticated=false; saveState(); renderApp();" class="px-4 py-2 rounded-xl bg-[#315B45] hover:bg-[#F47732] text-xs font-bold transition">
@@ -2596,7 +2611,7 @@
       state.projects.unshift(newProj);
       saveState();
       renderApp();
-      showToast(state.lang === "ar" ? "تم إضافة المشروع ومزامنته سحابياً" : "New project created & synced!");
+      showToast(state.lang === "ar" ? "تم إضافة المشروع ومزامنته في Firebase" : "New project created & synced to Firebase!");
     }
 
     function publishProjectUpdate(projectId) {
@@ -2625,8 +2640,8 @@
       saveState();
       renderApp();
       showToast(state.lang === "ar"
-        ? "تم نشر التحديث ومزامنته مع Supabase!"
-        : "Update published & synced to Supabase!");
+        ? "تم نشر التحديث ومزامنته مع Firebase!"
+        : "Update published & synced to Firebase!");
     }
 
     function renderAdminClientsTab() {
@@ -2637,15 +2652,24 @@
               return p.clientId === c.id;
             }).length;
             return `
-              <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 flex items-center justify-between">
-                <div>
-                  <h3 class="font-extrabold text-sm text-[#252B28]">${lang === "ar" ? c.name : c.nameEn}</h3>
-                  <p class="text-xs text-[#315B45] font-bold">${lang === "ar" ? c.company : c.companyEn}</p>
-                  <p class="text-[11px] text-[#252B28]/65 mt-1">${c.email} • ${c.phone}</p>
+              <div class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-extrabold text-sm text-[#252B28]">${lang === "ar" ? c.name : c.nameEn}</h3>
+                    <p class="text-xs text-[#315B45] font-bold">${lang === "ar" ? c.company : c.companyEn}</p>
+                    <p class="text-[11px] text-[#252B28]/65 mt-1">${c.email} • ${c.phone}</p>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-xl bg-[#EBF0EC] text-[#315B45] text-xs font-extrabold shrink-0">
+                    ${count} ${lang === "ar" ? "مشاريع" : "Projects"}
+                  </span>
                 </div>
-                <span class="px-3 py-1.5 rounded-xl bg-[#EBF0EC] text-[#315B45] text-xs font-extrabold">
-                  ${count} ${lang === "ar" ? "مشاريع" : "Projects"}
-                </span>
+
+                <div class="pt-3 border-t border-[#F7F5EF] flex items-center justify-end">
+                  <button type="button" onclick="deleteClientAccount('${c.id}')" class="px-3.5 py-2 rounded-xl bg-[#FEF1E9] hover:bg-red-600 text-red-600 hover:text-white text-xs font-extrabold transition flex items-center gap-1.5 border border-red-200">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>${lang === "ar" ? "حذف العميل" : "Delete Client"}</span>
+                  </button>
+                </div>
               </div>
             `;
           }).join("")
@@ -2656,7 +2680,7 @@
           <form onsubmit="handleAdminCreateClient(event)" class="bg-white rounded-3xl p-5 shadow-card border border-[#A9B9A9]/25 space-y-4">
             <h2 class="text-base font-extrabold text-[#252B28] flex items-center gap-2">
               <i data-lucide="user-plus" class="w-5 h-5 text-[#F47732]"></i>
-              <span>${lang === "ar" ? "إنشاء حساب عميل جديد (Auth + إيميل وباسورد)" : "Create New Client Account (Auth Email & Password)"}</span>
+              <span>${lang === "ar" ? "إنشاء حساب عميل جديد (Firebase Auth + إيميل وباسورد)" : "Create New Client Account (Firebase Auth Email & Password)"}</span>
             </h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input type="text" id="adm-cli-name" required placeholder="${lang === "ar" ? "اسم العميل" : "Client Full Name"}" class="px-3.5 py-2.5 rounded-xl bg-[#F7F5EF] border border-[#A9B9A9]/40 text-xs" />
@@ -2686,30 +2710,23 @@
       const password = document.getElementById("adm-cli-password").value;
 
       let authUserId = "";
-      if (sbAuthProvisionClient && sbAuthProvisionClient.auth) {
-        const { data: signUpData, error: signUpError } = await sbAuthProvisionClient.auth.signUp({
-          email: email,
-          password: password,
-          options: {
-            data: {
-              name: name,
-              company: company,
-              phone: phone,
-              role: "client"
-            }
+      if (fbProvisionAuth) {
+        try {
+          const cred = await fbProvisionAuth.createUserWithEmailAndPassword(email, password);
+          if (cred && cred.user) {
+            authUserId = cred.user.uid;
+            await cred.user.updateProfile({ displayName: name });
           }
-        });
-
-        if (signUpError) {
-          showToast(signUpError.message || (state.lang === "ar"
+          await fbProvisionAuth.signOut();
+        } catch (err) {
+          showToast(err.message || (state.lang === "ar"
             ? "تعذر إنشاء حساب Auth للعميل"
-            : "Could not create Supabase Auth user"));
+            : "Could not create Firebase Auth user"));
           return;
         }
-        authUserId = (signUpData && signUpData.user && signUpData.user.id) || "";
       }
 
-      state.clients.push({
+      const newClient = {
         id: "client-" + Date.now(),
         name: name,
         nameEn: name,
@@ -2718,12 +2735,83 @@
         email: email,
         phone: phone,
         authUserId: authUserId
-      });
+      };
+
+      state.clients.push(newClient);
       saveState();
       renderApp();
       showToast(state.lang === "ar"
-        ? "تم إنشاء حساب العميل في Auth ومزامنته!"
-        : "Client Auth account created & synced!");
+        ? "تم إنشاء حساب العميل في Firebase ومزامنته!"
+        : "Client account created & synced to Firebase!");
+    }
+
+    async function deleteClientAccount(clientId) {
+      const lang = state.lang;
+      const client = state.clients.find(function (c) {
+        return String(c.id) === String(clientId);
+      });
+      if (!client) return;
+
+      const clientName = lang === "ar" ? client.name : client.nameEn;
+      const confirmMsg = lang === "ar"
+        ? `هل أنت متأكد من حذف العميل "${clientName}"؟ سيتم إزالته من قاعدة البيانات.`
+        : `Are you sure you want to delete client "${clientName}"? They will be removed from Firestore.`;
+
+      if (!window.confirm(confirmMsg)) return;
+
+      const deleteProjectsMsg = lang === "ar"
+        ? "هل تريد أيضاً حذف المشاريع المرتبطة بهذا العميل؟ (موافق = حذف المشاريع، إلغاء = الإبقاء عليها بدون ربط)"
+        : "Also delete projects assigned to this client? (OK = Delete projects, Cancel = Keep unassigned)";
+      const removeLinkedProjects = window.confirm(deleteProjectsMsg);
+
+      state.clients = state.clients.filter(function (c) {
+        return String(c.id) !== String(clientId);
+      });
+
+      let removedProjectIds = [];
+      if (removeLinkedProjects) {
+        removedProjectIds = state.projects
+          .filter(function (p) { return String(p.clientId) === String(clientId); })
+          .map(function (p) { return String(p.id); });
+        state.projects = state.projects.filter(function (p) {
+          return String(p.clientId) !== String(clientId);
+        });
+      } else {
+        state.projects = state.projects.map(function (p) {
+          if (String(p.clientId) === String(clientId)) {
+            return Object.assign({}, p, { clientId: "" });
+          }
+          return p;
+        });
+      }
+
+      if (String(state.loggedInClientId) === String(clientId)) {
+        state.loggedInClientId = null;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+
+      if (fbDb) {
+        try {
+          await fbDb.collection("clients").doc(String(clientId)).delete();
+          for (let i = 0; i < removedProjectIds.length; i++) {
+            await fbDb.collection("projects").doc(removedProjectIds[i]).delete();
+          }
+          if (!removeLinkedProjects) {
+            const linked = state.projects.filter(function (p) { return p.clientId === ""; });
+            for (let j = 0; j < linked.length; j++) {
+              await fbDb.collection("projects").doc(String(linked[j].id)).set(serializeProjectDoc(linked[j]), { merge: true });
+            }
+          }
+        } catch (err) {
+          console.warn("Firestore client delete warning:", err);
+        }
+      }
+
+      renderApp();
+      showToast(lang === "ar" ? "تم حذف العميل بنجاح" : "Client deleted successfully");
     }
 
     function renderAdminRequestsTab() {
